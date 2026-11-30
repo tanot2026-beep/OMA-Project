@@ -5901,17 +5901,20 @@ function thParse(aoa){
   const ix={d:f(/^วันที่จดบันทึก/),p:f(/^รายการอะไหล่/),n:f(/^ชื่ออะไหล่/),m:f(/^การเคลื่อนไหว/),b:f(/^เลขที่แบช/),q:f(/^จำนวน/),u:f(/^หน่วย/),sn:f(/^หมายเลขเครื่อง/),wh:f(/^คลังสินค้า/),doc:f(/^เอกสาร/),ord:f(/^รายละเอียดการพัก/),us:f(/^ผู้ใช้/)};
   const cnt={},rows=[];let skip=0;
   aoa.slice(h+1).forEach(r=>{
-    if(cl(r[ix.m]).toUpperCase()!=='ISSUE')return;
-    const doc=cl(r[ix.doc]).toUpperCase();if(!/^[A-Z]{2}\d{2}-\d+$/.test(doc)){skip++;return;}
+    const mv=cl(r[ix.m]).toUpperCase(),rc=mv==='RECEIVE';if(mv!=='ISSUE'&&!rc)return;
+    let doc=cl(r[ix.doc]).toUpperCase();if(rc&&!/^[A-Z]{2}\d{2}-\d+$/.test(doc))doc=cl(r[ix.ord]).toUpperCase();/* รับเข้า: เลขใบงานอยู่ช่องรายละเอียด */
+    if(!/^[A-Z]{2}\d{2}-\d+$/.test(doc)){if(!rc)skip++;return;}
+    if(rc&&!cl(r[ix.sn]))return;/* รับเข้าใช้หาจุดติดตั้งตาม S/N เท่านั้น */
     let part=r[ix.p];if(typeof part==='number')part=String(part).padStart(6,'0');part=cl(part);if(!part)return;
     const v=r[ix.d];let ts='';
     if(v instanceof Date){if(isNaN(v))return;ts=isYmd(v.getFullYear(),v.getMonth()+1,v.getDate())+' '+isPad(v.getHours())+':'+isPad(v.getMinutes());}
     else{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(cl(v));if(!m)return;ts=isYmd(+m[3],+m[1],+m[2])+' '+isPad(+(m[4]||0))+':'+isPad(+(m[5]||0));}/* รายงานนี้ใช้ เดือน/วัน/ปี */
     const q=Number(r[ix.q]),sn=cl(r[ix.sn]),k=cl(r[ix.b])+'|'+part+'|'+ts+'|'+sn;cnt[k]=(cnt[k]||0)+1;
-    rows.push({txKey:'TH|'+k+'|'+cnt[k],date:ts,part,name:cl(r[ix.n]),unit:cl(r[ix.u]),qty:isNaN(q)?0:q,wh:cl(r[ix.wh]),wo:doc,order:cl(r[ix.ord]),issuer:cl(r[ix.us]),serial:sn});
+    rows.push({txKey:(rc?'RC|':'TH|')+k+'|'+cnt[k],rc:rc?1:'',date:ts,part,name:cl(r[ix.n]),unit:cl(r[ix.u]),qty:isNaN(q)?0:q,wh:cl(r[ix.wh]),wo:doc,order:cl(r[ix.ord]),issuer:cl(r[ix.us]),serial:sn});
   });
-  if(!rows.length)return {ok:false,message:'ไม่พบแถวเบิก (ISSUE) ที่อ้างเลขใบงาน'};
-  return {ok:true,rows,info:'ข้ามแถวโอนย้าย/ไม่มีใบงาน '+skip.toLocaleString('en-US')+' แถว'};
+  if(!rows.length)return {ok:false,message:'ไม่พบแถวเบิก (ISSUE) หรือรับเข้า (RECEIVE) ที่อ้างเลขใบงาน'};
+  const nr=rows.filter(x=>x.rc).length;
+  return {ok:true,rows,info:'ข้ามแถวโอนย้าย/ไม่มีใบงาน '+skip.toLocaleString('en-US')+' แถว'+(nr?' · รับเข้าอ้างใบงาน '+nr.toLocaleString('en-US')+' แถว (ใช้หาจุดติดตั้งตาม S/N ในใบส่งอุปกรณ์)':'')};
 }
 async function isParseFile(file,src){
   await loadLib('xlsx');
@@ -5964,8 +5967,9 @@ const KV={_p:null,open(){return this._p=this._p||new Promise(res=>{try{const q=i
   async clear(){const d=await this.open();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').clear();}catch(e){}}};
 function isApply(r){
   IS.parts=r.parts||{};const sf=r.staff||{};IS.v=r.v||'';IS.meta=r.meta||null;
+  IS.rc=(r.rows||[]).filter(o=>o.src==='RC').map(o=>({...o,d:String(o.date||'').slice(0,10)}));/* ประวัติรับเข้า (S/N → ใบงาน → จุดติดตั้ง) ไม่นับเป็นรายการเบิก */
   const tc=x=>{const m=String(x||'').match(/\bT0*(\d+)\b/i);return m?'T'+m[1]:'';};
-  IS.rows=(r.rows||[]).map(o=>{const p=IS.parts[o.part]||{};const price=Number(p.price);const d=String(o.date||'').slice(0,10);
+  IS.rows=(r.rows||[]).filter(o=>o.src!=='RC').map(o=>{const p=IS.parts[o.part]||{};const price=Number(p.price);const d=String(o.date||'').slice(0,10);
     const ord=String(o.order||'').trim(),nm=sf[tc(ord)]||sf[tc(o.requester)]||o.requester||'',pj=o.project||(/^20\d{5}$/.test(ord)?'MA'+ord:'');
     return {...o,d,type:p.move||'ไม่ระบุ',pname:p.name||o.name||o.part,req:nm||'ไม่ระบุ',prj:pj||'ไม่ระบุ',qty:Number(o.qty)||0,value:isNaN(price)||p.price===''?null:(Number(o.qty)||0)*price};});
   IS.loaded=true;
@@ -6332,7 +6336,11 @@ function dnLastIssue(desc,sn){
     if((String(r.install||'').trim()||String(r.point||'').trim())&&later(r,byPt))byPt=r;/* ไม่มี S/N ตรง: เอาใบเบิกล่าสุดที่มีจุดติดตั้ง (ใบ Unplan ไม่มี) */
     if(S&&String(r.serial||'').trim().toUpperCase()===S&&later(r,bySn))bySn=r;/* หลาย S/N ต่อรายการ: จับคู่จุดติดตั้งตาม S/N ก่อน */
   });
-  return bySn||byPt||best;
+  const hp=x=>x&&(String(x.install||'').trim()||String(x.point||'').trim());
+  if(hp(bySn))return bySn;
+  let rc=null;const cmk=x=>{const m=/^CM(\d{2})-(\d+)$/i.exec(String(x.wo||'').trim());return m?(2000+ +m[1])*1e6+ +m[2]:0;};/* CMปปป-ลำดับ: ปี ค.ศ. 2 หลัก + ลำดับในปีนั้น */
+  if(S)(IS.rc||[]).forEach(r=>{if(String(r.serial||'').trim().toUpperCase()===S&&(!code||String(r.part)===code)&&cmk(r)&&hp(r)&&(!rc||cmk(r)>cmk(rc)||cmk(r)===cmk(rc)&&later(r,rc)))rc=r;});/* เฉพาะ CM ล่าสุด (เทียบเลขใบ ถ้าเท่ากันดูวันที่) *//* ไม่มีใบเบิกที่ตรง S/N: ดูใบงานที่รับอุปกรณ์ S/N นี้เข้าคลัง */
+  return rc||bySn||byPt||best;
 }
 /* เติม S/N + ข้อมูลเพิ่มเติมเฉพาะช่องว่าง (หรือค่าที่ระบบเติมไว้เองเมื่อเปลี่ยนรายการ) — คืน true ถ้าเจอใบเบิก */
 function dnFillRow(it){
@@ -6575,7 +6583,7 @@ ${ta('used','อะไหล่ที่ใช้ (1 บรรทัด/ชิ�
 }
 function wbSplitDT(s){const m=String(s||'').match(/^(\S+)(?:\s+(\S+))?/);return [m?m[1]:'',m&&m[2]?m[2]:''];}
 function wbSheetHtml(d,sg){
-  const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=+d.satisfaction||0;
+  const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=+d.satisfaction||+d._sat||0;
   const TT=pm?'ใบงานบำรุงรักษาเชิงป้องกัน<br>(Preventive Maintenance Work Order)':'ใบงานบำรุงรักษาเชิงแก้ไขปรับปรุง<br>(Corrective Maintenance Work Order)';
   const hd=(t1,t2)=>`<div class="hd"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r">${t2?'':woBarcode('*'+d.woNo+'*')}<div class="st">${t2?'':g('status')}</div></div></div>`;
   const S=t=>`<div class="sec">${t}</div>`;
@@ -6591,7 +6599,7 @@ function wbSheetHtml(d,sg){
   let body;
   if(pm){
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่ควรเริ่ม:',g('planStart'),'หมายเลขเครื่อง:',g('serial'))}${row('เวลาปฏิบัติงานปกติ:',g('normalTime'),'ฝ่าย',g('dept'))}${row('รหัสโปรแกรมการปฏิบัติงาน:',g('program'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('รหัสขั้นตอนการปฏิบัติงาน:',g('stepCode'),'พนักงาน:',g('employee'))}${wide('ความสำคัญ:',g('priority'))}${wide('รายละเอียดงาน:',g('detail'))}</table>${work}
-${S('หัวข้อการปฏิบัติงาน')}<table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:36%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:24%">ข้อความเพิ่มเติม</th><th style="width:18%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
+${S('หัวข้อการปฏิบัติงาน')}<table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:22%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:31%">ข้อความเพิ่มเติม</th><th style="width:20%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
 ${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th rowspan="2" style="width:13%">รายการอะไหล่</th><th rowspan="2" style="width:31%">ชื่ออะไหล่</th><th rowspan="2" style="width:7%">หน่วย</th><th colspan="2">รายการเปลี่ยน</th><th colspan="2">รายการของเสีย</th></tr><tr><th style="width:17%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:18%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th></tr></thead><tbody>${[...d.used,...Array(Math.max(0,4-d.used.length)).fill([])].map(r=>`<tr>${[0,1,2,3,4,5,6].map(i=>`<td style="height:17px">${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }else{
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่แจ้ง:',g('reqDate'),'หมายเลขเครื่อง:',g('serial'))}${row('วันและเวลาที่ต้องแล้วเสร็จ:',g('planFinish'),'ฝ่าย',g('dept'))}${row('เลขที่คำร้อง:',g('reqNo'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('ผู้แจ้งซ่อม:',g('requester'),'พนักงาน:',g('employee'))}${wide('รับแจ้งซ่อมโดย:',g('receivedBy'))}</table>
@@ -6603,7 +6611,7 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   }
   const dt=wbSplitDT(d.actualFinish||d.actualStart||d.planStart||d.reqDate)[0]||sg.today;
   const sc=(k,lab)=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="sc"><span class="lb">${lab}</span>${x.img?`<img class="sg" src="${esc(x.img)}" alt="">`:'&nbsp;'}${x.name?`<small>( ${esc(x.name)} )</small>`:''}</td>`;};
-  const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td>วันที่ ${(x.img||x.name)?esc(sg.useWoDate?dt:sg.today):''}</td>`;};
+  const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="dt"><span class="dl">วันที่</span>${(x.img||x.name)?esc(sg.useWoDate?dt:sg.today):'&nbsp;'}</td>`;};
   const sigT=`<table class="sig"><tr>${sc('op','ผู้ปฏิบัติงาน')}${sc('sp','หัวหน้างาน')}${sc('cu','ลูกค้า/ผู้แจ้งงาน')}</tr><tr>${sd('op')}${sd('sp')}${sd('cu')}</tr></table>`;
   const satT=`<table><tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr><tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
   const p1=`<section class="sh"><div class="in">${hd(TT)}${body}${satT}${sigT}<div class="ft">Internal Use Only</div></div></section>`;
@@ -6611,7 +6619,7 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
   return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By')}<div class="ft">Internal Use Only</div></div></section>`;
 }
-const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f3f3;text-align:center;font-weight:700}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:14px;line-height:1.25}.hd .r{text-align:right}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:12px}.st{font-weight:700;font-size:12px}.sec{background:#e3e3e3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px;margin-top:4px}.sv{margin-right:12px;white-space:nowrap}.cb{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:4px;text-align:center;line-height:8px;font-size:9px;vertical-align:-1px}.sig td{text-align:left}.sig .sc{height:40px;text-align:center;vertical-align:middle;padding-top:1px;padding-bottom:1px}.sig .lb{display:block;font-size:9px;text-align:left;line-height:1.1}.sg{height:22px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8.5px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
+const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f3f3;text-align:center;font-weight:700}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:14px;line-height:1.25}.hd .r{text-align:right}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:12px}.st{font-weight:700;font-size:12px}.sec{background:#e3e3e3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px;margin-top:-1px}.hd+.sec{margin-top:0}table+table{margin-top:-1px}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:34px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:20px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
 /* บีบให้พอดี 1 หน้าต่อแผ่น (ลดสเกลทีละน้อย ขั้นต่ำ 50%) */
 const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
 const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,z=1;n.style.width="194mm";while(n.scrollHeight*z>A&&z>.5){z-=.02;n.style.zoom=z;n.style.width=(194/z)+"mm";}if(F&&z>=1){var g=function(){n.style.zoom=z;n.style.width=(194/z)+"mm";};while(n.scrollHeight*z<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight*z>A&&z>1){z-=.02;g();}}});})();';
@@ -6770,7 +6778,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 71 · 27 Nov 2026';
+const APP_BUILD='Phase 73 · 30 Nov 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
