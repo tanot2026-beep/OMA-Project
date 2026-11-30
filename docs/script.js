@@ -682,7 +682,7 @@ function resetForm(){try{setTimeout(checkSerialWarn,0);}catch(e){}imgMain='';img
 async function loadRecords(){if(!AUTH.token)return;const r=await api(ACT.listRecords,{});if(r&&r.ok&&Array.isArray(r.records)){entries=r.records.map(x=>({id:x.id,project:x.project,system:x.system,typeLocation:x.typeLocation,locName:x.location,subName:x.sublocation,equipment:x.equipment,serial:x.serial,brand:x.brand,model:x.model,asset:x.asset,inspector:x.inspector,note:x.note,reading:x.reading||'',checks:x.checks||'',imgMain:x.imgMain,imgSticker:x.imgSticker,img3:x.img3,img4:x.img4,thumbMain:x.thumbMain,thumbSticker:x.thumbSticker,thumb3:x.thumb3,thumb4:x.thumb4,pendingReview:!!x.pendingReview,newFields:x.newFields||'',returnReason:x.returnReason||'',returnedBy:x.returnedBy||'',returnedAt:x.returnedAt||0,createdAt:x.createdAt||Date.now(),synced:true}));entries.sort((a,b)=>b.createdAt-a.createdAt);renderSaved();updateStats();renderDashboard();}}
 
 $('#savedSearch').addEventListener('input',renderSaved);
-{const tb=document.getElementById('openTrashBtn');if(tb)tb.addEventListener('click',openTrash);}
+{const tb=document.getElementById('openTrashBtn');if(tb)tb.addEventListener('click',openTrash);const pb=document.getElementById('delByProjBtn');if(pb)pb.addEventListener('click',delByProjectOpen);}
 ['savedFProject','savedFSystem','savedFLoc','savedFSub','savedFEquip','savedSort'].forEach(id=>{
   document.getElementById(id)?.addEventListener('change',renderSaved);
 });
@@ -794,7 +794,7 @@ function updateChartFilterChip(){
 const SAVED_PAGE=60;let savedShown=SAVED_PAGE,_savedSig='';
 function renderSaved(){
   fillSavedFilters();
-  {const tb=document.getElementById('openTrashBtn');if(tb)tb.style.display=canDelete()?'':'none';}
+  {const tb=document.getElementById('openTrashBtn');if(tb)tb.style.display=canDelete()?'':'none';const pb=document.getElementById('delByProjBtn');if(pb)pb.style.display=canDelete()?'':'none';}
   {const zb=document.getElementById('exportZipBtn');if(zb)zb.style.display=['admin','manager','leader'].includes((AUTH.user&&AUTH.user.role)||'')?'':'none';}
   ensurePendingFilterUI();
   ensureChartFilterChip();
@@ -822,6 +822,24 @@ async function confirmRecordReviewed(id){
   else toast((r&&r.message)||'Confirmation failed',false);
 }
 function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;resetForm();editingId=id;imgMain=e.imgMain||'';imgSticker=e.imgSticker||'';img3=e.img3||'';img4=e.img4||'';setImgPreview('dropMain',e.thumbMain||e.imgMain);setImgPreview('dropSticker',e.thumbSticker||e.imgSticker);setImgPreview('dropImg3',e.thumb3||e.img3);setImgPreview('dropImg4',e.thumb4||e.img4);choose('project',e.project||'');choose('system',e.system||'');choose('loc',e.locName||'');choose('sub',e.subName||'');choose('equip',e.equipment||'');choose('serial',e.serial||'');if($('#inpBrand'))$('#inpBrand').value=e.brand||'';if($('#inpModel'))$('#inpModel').value=e.model||'';$('#inpAsset').value=e.asset||'';syncComboVal('inpAsset');$('#inpInspector').value=e.inspector||'';$('#inspCombo').classList.toggle('has-val',!!e.inspector);$('#inpNote').value=e.note||'';if($('#inpReading'))$('#inpReading').value=e.reading||'';try{fillChecks(e.checks);}catch(x){}$('#addTitle').textContent='Edit Record';$('#saveBtn').textContent='Save Changes';paintReturnBanner(e);goTab('add');window.scrollTo(0,0);}
+/* ลบ Records ทั้งโครงการ: ลงถังขยะทีละรายการ (ใช้ deleteRecord เดิม) กู้คืนได้จากถังขยะ */
+function delByProjectOpen(){
+  const cnt={};entries.forEach(e=>{const k=e.project||'';cnt[k]=(cnt[k]||0)+1;});
+  const ps=Object.keys(cnt).filter(Boolean).sort();
+  if(!ps.length){toast('ไม่มี Records ให้ลบ',false);return;}
+  const m=cmModal({title:'ลบ Records ตามโครงการ',body:`<p>เลือกโครงการ แล้วพิมพ์ชื่อโครงการเพื่อยืนยัน รายการจะถูกย้ายไปถังขยะ (กู้คืนได้ที่เมนู Trash)</p><select id="dpSel" style="width:100%">${ps.map(x=>`<option value="${esc(x)}">${esc(x)} (${cnt[x]})</option>`).join('')}</select><input id="dpTx" placeholder="พิมพ์ชื่อโครงการ" style="width:100%;margin-top:8px" autocomplete="off"><div id="dpSt" class="muted" style="margin-top:8px"></div>`,foot:'<button type="button" class="btn" id="dpNo">ยกเลิก</button><button type="button" class="btn btn-primary" id="dpGo" disabled>ลบ</button>'});
+  const sel=m.body.querySelector('#dpSel'),tx=m.body.querySelector('#dpTx'),go=m.foot.querySelector('#dpGo'),st=m.body.querySelector('#dpSt');let stop=false,busy=false;
+  const ok=()=>tx.value.trim()===sel.value;
+  tx.addEventListener('input',()=>{go.disabled=busy||!ok();});sel.addEventListener('change',()=>{go.disabled=busy||!ok();});
+  m.foot.querySelector('#dpNo').addEventListener('click',()=>{if(busy)stop=true;else m.close();});
+  go.addEventListener('click',async()=>{
+    if(!ok()||busy)return;busy=true;go.disabled=true;sel.disabled=tx.disabled=true;
+    const proj=sel.value,ids=entries.filter(e=>(e.project||'')===proj).map(e=>e.id);let done=0,fail=0,first='';
+    for(const id of ids){if(stop)break;st.textContent=`กำลังลบ ${done+fail+1} / ${ids.length} …`;const r=await api(ACT.deleteRecord,{id});if(r&&r.ok)done++;else{fail++;first=first||(r&&r.message)||'';}}
+    await loadRecords();loadProgress();m.close();
+    toast(`ลบแล้ว ${done} รายการ${fail?` · ไม่สำเร็จ ${fail}${first?' ('+first+')':''}`:''}${stop?' · หยุดกลางคัน':''}`,!fail);
+  });
+}
 function delEntry(id){confirmDlg('Delete this record? Its photos are moved to the _Trash folder and you can undo this.','Delete',async()=>{if(AUTH.token){const r=await api(ACT.deleteRecord,{id});if(r&&r.ok){await loadRecords();loadProgress();toast('Record deleted',true,{label:'Undo',ms:10000,fn:()=>restoreFromTrash(id)});}else toast((r&&r.message)||'Delete failed',false);}});}
 async function restoreFromTrash(id){const r=await api(ACT.restoreRecord,{id});if(r&&r.ok){await loadRecords();loadProgress();toast('Record restored',true);return true;}toast((r&&r.message)||'Restore failed',false);return false;}
 function openTrash(){
@@ -5200,6 +5218,14 @@ function paintOmaNav(){
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=find(q.value);if(r[0])go(r[0].c);}else if(e.key==='Escape'){q.value='';res.innerHTML='';}});
 })();
 document.querySelectorAll('#sideNav .side-item').forEach(b=>b.addEventListener('click',()=>setSide(b.dataset.side)));
+/* ลิ้นชักแถบซ้าย: ปุ่มที่ขอบ พับ/เปิด จำสถานะในเครื่อง */
+(function(){const b=document.createElement('button');b.type='button';b.id='sideToggle';document.body.appendChild(b);
+  const sv=()=>{try{return localStorage.getItem('amr_side_closed')==='1';}catch(e){return false;}};
+  const paint=()=>{const c=document.body.classList.contains('side-closed');b.textContent=c?'›':'‹';b.title=b.ariaLabel=c?'เปิดเมนูด้านข้าง':'พับเมนูด้านข้าง';b.setAttribute('aria-expanded',String(!c));};
+  document.body.classList.toggle('side-closed',sv());paint();
+  b.addEventListener('click',()=>{const c=document.body.classList.toggle('side-closed');try{localStorage.setItem('amr_side_closed',c?'1':'0');}catch(e){}paint();});
+})();
+
 (function(){
   const _arv=applyRoleVisibility;applyRoleVisibility=function(){_arv.apply(this,arguments);try{paintOmaNav();}catch(e){console.error(e);}};
   const setH=()=>{const h=document.querySelector('header.app');document.documentElement.style.setProperty('--hdrH',(h?h.offsetHeight:72)+'px');};
@@ -5465,18 +5491,32 @@ async function cmParse(k,file){
   const rows=aoa.slice(h+1).map(r=>{const o={};spec.forEach((c,i)=>{let v=idx[i]>=0?r[idx[i]]:'';o[c[0]]=dates[c[0]]?cmFmtDate(v):(c[3]?(v===''?'':Number(v)):String(v==null?'':v).trim());});return o;}).filter(o=>o[spec[0][0]]!==''&&o[spec[0][0]]!=null);
   return {ok:true,rows};
 }
+/* ส่งข้อมูลนำเข้าเป็นก้อนๆ: ก้อนที่พลาด (หมดเวลา/ล็อกชีตไม่ว่าง/เน็ตหลุด) ลองใหม่ได้ 3 ครั้ง — การนำเข้าเป็นแบบ "คีย์ตรงกัน=อัปเดต" ส่งซ้ำจึงปลอดภัย; ถ้ายังพลาดบอกว่าทำไปแล้วกี่แถว */
+async function cmSendChunks(rows,N,send,prog,wait){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));let done=0;const res=[];
+  for(let i=0;i<rows.length;i+=N){
+    prog(Math.min(i+N,rows.length),rows.length);
+    let r=null;
+    for(let t=0;t<3;t++){
+      try{r=await send(rows.slice(i,i+N),i);}catch(e){r=null;}
+      if(r&&r.ok)break;
+      if(r&&r.message&&/permission|invalid|too many/i.test(r.message))break;
+      if(t<2)await sleep(wait==null?2000*(t+1):wait);
+    }
+    if(!r||!r.ok)return {ok:false,message:`${(r&&r.message)||'นำเข้าไม่สำเร็จ'} — นำเข้าไปแล้ว ${done.toLocaleString('en-US')} จาก ${rows.length.toLocaleString('en-US')} แถว (ก้อนที่ ${Math.floor(i/N)+1}) กดนำเข้าไฟล์เดิมซ้ำได้ ระบบจะข้ามแถวที่ทำไปแล้ว`};
+    done=Math.min(i+N,rows.length);res.push(r);
+  }
+  return {ok:true,res};
+}
 function cmImportOpen(k){
   const nm=(CM_SUBS.find(x=>x.k===k)||{}).n||'';
   cmImportModal({title:'นำเข้า'+nm,modes:true,
     parse:async f=>{const p=await cmParse(k,f);if(p.ok)p.info=p.skipped?`ข้าม ${p.skipped.toLocaleString('en-US')} รายการที่ไม่ใช่ PM`:'';return p;},
     run:async(rows,mode,_k,prog)=>{
-      let nAdd=0,nUpd=0,nSkip=0;const N=500;
-      for(let i=0;i<rows.length;i+=N){
-        prog(Math.min(i+N,rows.length),rows.length);
-        let r;try{r=await api(ACT.importCmms,{type:k,rows:rows.slice(i,i+N),mode,reset:mode==='replace'&&i===0});}catch(e){r=null;}
-        if(!r||!r.ok)return {ok:false,message:(r&&r.message)||'นำเข้าไม่สำเร็จ'};
-        nAdd+=r.added||0;nUpd+=r.updated||0;nSkip+=r.skipped||0;
-      }
+      let nAdd=0,nUpd=0;
+      const S=await cmSendChunks(rows,500,(part,i)=>api(ACT.importCmms,{type:k,rows:part,mode,reset:mode==='replace'&&i===0}),prog);
+      if(!S.ok)return S;
+      S.res.forEach(r=>{nAdd+=r.added||0;nUpd+=r.updated||0;});
       return {ok:true,text:mode==='replace'?`นำเข้าแล้ว ${rows.length.toLocaleString('en-US')} รายการ`:`เพิ่มใหม่ ${nAdd.toLocaleString('en-US')} · อัปเดต ${nUpd.toLocaleString('en-US')} รายการ`};
     },
     done:()=>{const s=CMS.st[k];s.p=0;s.fl={};s.q='';const q=document.querySelector(`.cm-q[data-k="${k}"]`);if(q)q.value='';cmLoad(k);}});
@@ -5909,13 +5949,10 @@ function isImportOpen(){
   cmImportModal({title:'นำเข้าอะไหล่ที่ใช้',kinds:[['iv','ใบเบิก (IssuedVoucherReport)'],['tx','Consumable (Transaction Excel)'],['th','ประวัติการเคลื่อนไหว (ReportTransactionHistory)']],
     parse:isParseFile,
     run:async(rows,mode,src,prog)=>{
-      const N=500;let a=0,u=0,m=0;
-      for(let i=0;i<rows.length;i+=N){
-        prog(Math.min(i+N,rows.length),rows.length);
-        let r;try{r=await api(ACT.importIssue,{src,rows:rows.slice(i,i+N)});}catch(e){r=null;}
-        if(!r||!r.ok)return {ok:false,message:(r&&r.message)||'นำเข้าไม่สำเร็จ'};
-        a+=r.added||0;u+=r.updated||0;m+=r.merged||0;
-      }
+      let a=0,u=0,m=0;
+      const S=await cmSendChunks(rows,500,part=>api(ACT.importIssue,{src,rows:part}),prog);
+      if(!S.ok)return S;
+      S.res.forEach(r=>{a+=r.added||0;u+=r.updated||0;m+=r.merged||0;});
       return {ok:true,text:`เพิ่มใหม่ ${a.toLocaleString('en-US')} · อัปเดต ${u.toLocaleString('en-US')} · รวมกับรายการเดิม ${m.toLocaleString('en-US')}`};
     },
     done:()=>{IS.loaded=false;IS.v='';isLoad();}});
@@ -6549,13 +6586,13 @@ function wbSheetHtml(d,sg){
 <tr><td class="k">วันและเวลาที่ปฏิบัติงานเสร็จสิ้น:</td><td>${esc(fd)}</td><td>${esc(ft)}</td><td class="k">เวลาสูญเสีย:</td><td>${g('downTime')||'0 hr 0 min'}</td><td class="o">OT2</td><td class="o2">${g('ot2')||'0 hr 0 min'}</td></tr>
 <tr><td class="k">ค่าใช้จ่ายอื่นๆ:</td><td colspan="2">${g('expenses')||(pm?'0':'0.00')}</td><td colspan="2"></td><td class="o">OT3</td><td class="o2">${g('ot3')||'0 hr 0 min'}</td></tr>
 <tr><td class="k">สาเหตุ:</td><td colspan="6">${g('cause')}</td></tr><tr><td class="k">การแก้ไข:</td><td colspan="6">${g('fix')}</td></tr></table>`;
-  const act=`<table class="act"><tr><th>Activity Description (รายละเอียดการแก้ไขงาน)</th></tr><tr><td style="height:46px;white-space:pre-wrap">${g('activity')}</td></tr></table>`;
+  const act=`<table class="act"><tr><th>Activity Description (รายละเอียดการแก้ไขงาน)</th></tr>${(()=>{const L=String(d.activity||'').split(/\r?\n/);while(L.length<3)L.push('');return L.map(x=>`<tr><td style="height:17px;white-space:pre-wrap">${esc(x)}</td></tr>`).join('');})()}</table>`;
   const grid=(rs,n)=>{const a=rs.slice();while(a.length<n)a.push([]);return a.map(r=>`<tr>${[0,1,2,3,4,5].map(i=>`<td${i===4?' class="c"':''}>${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('');};
   let body;
   if(pm){
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่ควรเริ่ม:',g('planStart'),'หมายเลขเครื่อง:',g('serial'))}${row('เวลาปฏิบัติงานปกติ:',g('normalTime'),'ฝ่าย',g('dept'))}${row('รหัสโปรแกรมการปฏิบัติงาน:',g('program'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('รหัสขั้นตอนการปฏิบัติงาน:',g('stepCode'),'พนักงาน:',g('employee'))}${wide('ความสำคัญ:',g('priority'))}${wide('รายละเอียดงาน:',g('detail'))}</table>${work}
 ${S('หัวข้อการปฏิบัติงาน')}<table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:36%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:24%">ข้อความเพิ่มเติม</th><th style="width:18%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
-${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th rowspan="2">รายการอะไหล่</th><th rowspan="2">ชื่ออะไหล่</th><th rowspan="2" style="width:7%">หน่วย</th><th colspan="2">รายการเปลี่ยน</th><th colspan="2">รายการของเสีย</th></tr><tr><th>หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th>หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th></tr></thead><tbody>${[...d.used,...Array(Math.max(0,2-d.used.length)).fill([])].map(r=>`<tr>${[0,1,2,3,4,5,6].map(i=>`<td>${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th rowspan="2" style="width:13%">รายการอะไหล่</th><th rowspan="2" style="width:31%">ชื่ออะไหล่</th><th rowspan="2" style="width:7%">หน่วย</th><th colspan="2">รายการเปลี่ยน</th><th colspan="2">รายการของเสีย</th></tr><tr><th style="width:17%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:18%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th></tr></thead><tbody>${[...d.used,...Array(Math.max(0,4-d.used.length)).fill([])].map(r=>`<tr>${[0,1,2,3,4,5,6].map(i=>`<td style="height:17px">${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }else{
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่แจ้ง:',g('reqDate'),'หมายเลขเครื่อง:',g('serial'))}${row('วันและเวลาที่ต้องแล้วเสร็จ:',g('planFinish'),'ฝ่าย',g('dept'))}${row('เลขที่คำร้อง:',g('reqNo'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('ผู้แจ้งซ่อม:',g('requester'),'พนักงาน:',g('employee'))}${wide('รับแจ้งซ่อมโดย:',g('receivedBy'))}</table>
 <table><tr><td class="k">Contact name / Phone no. :</td><td>${g('contact')}</td><td style="width:8%">Refer :</td><td style="width:14%">${g('refer')}</td><td style="width:11%">ความสำคัญ:</td><td style="width:16%">${g('priority')}</td></tr></table>
@@ -6574,7 +6611,7 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
   return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By')}<div class="ft">Internal Use Only</div></div></section>`;
 }
-const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f3f3;text-align:center;font-weight:700}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:14px;line-height:1.25}.hd .r{text-align:right}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:12px}.st{font-weight:700;font-size:12px}.sec{background:#e3e3e3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px;margin-top:4px}.sv{margin-right:12px;white-space:nowrap}.cb{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:4px;text-align:center;line-height:8px;font-size:9px;vertical-align:-1px}.sig td{text-align:left}.sig .sc{height:56px}.sig .lb{display:block;font-size:9px}.sg{height:30px;max-width:90%;object-fit:contain;display:block}.sig small{font-size:8.5px}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
+const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f3f3;text-align:center;font-weight:700}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:14px;line-height:1.25}.hd .r{text-align:right}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:12px}.st{font-weight:700;font-size:12px}.sec{background:#e3e3e3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px;margin-top:4px}.sv{margin-right:12px;white-space:nowrap}.cb{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:4px;text-align:center;line-height:8px;font-size:9px;vertical-align:-1px}.sig td{text-align:left}.sig .sc{height:40px;text-align:center;vertical-align:middle;padding-top:1px;padding-bottom:1px}.sig .lb{display:block;font-size:9px;text-align:left;line-height:1.1}.sg{height:22px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8.5px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
 /* บีบให้พอดี 1 หน้าต่อแผ่น (ลดสเกลทีละน้อย ขั้นต่ำ 50%) */
 const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
 const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,z=1;n.style.width="194mm";while(n.scrollHeight*z>A&&z>.5){z-=.02;n.style.zoom=z;n.style.width=(194/z)+"mm";}if(F&&z>=1){var g=function(){n.style.zoom=z;n.style.width=(194/z)+"mm";};while(n.scrollHeight*z<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight*z>A&&z>1){z-=.02;g();}}});})();';
@@ -6733,7 +6770,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 65b · 25 Nov 2026';
+const APP_BUILD='Phase 71 · 27 Nov 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */

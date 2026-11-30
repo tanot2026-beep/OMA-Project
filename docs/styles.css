@@ -1440,3 +1440,49 @@ body.has-side #buildTag{margin-left:var(--sideW)}
 .dn-tbl textarea.tin{min-height:56px;resize:vertical;font-family:inherit;line-height:1.35}
 #panel-add.pl-mode .card:has(#inspCombo){display:none!important}
 #wbChk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0}#wbChk small{flex-basis:100%;color:var(--muted,#645F57)}
+/* ─── Phase 68: โทนแดชบอร์ดมืออาชีพ (ทับชั้นบน ไม่เปลี่ยนโครงสร้าง) ───────────── */
+:root{--bg:#F2F4F7;--line:#D9DFE7;--line-soft:#E6EAF0;--radius:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);--shadow-lift:0 12px 32px rgba(16,24,40,.16);--zebra:rgba(34,45,58,.028)}
+:root[data-theme="dark"]{--zebra:rgba(255,255,255,.03)}
+body{font-feature-settings:"tnum" 1;letter-spacing:.005em}
+header.app{box-shadow:0 1px 0 var(--line),0 4px 14px rgba(16,24,40,.04)}
+.tabs{background:var(--surface);box-shadow:0 1px 0 var(--line);padding:6px 14px;gap:4px;align-items:center}
+.tab{padding:8px 14px;border-radius:8px;border-bottom:0;font-size:13.5px}
+.tab:hover{background:var(--zebra);color:var(--ink)}
+.tab.active{background:var(--accent-wash);color:var(--accent-deep);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.card{border-color:var(--line);border-radius:var(--radius)}
+.card-h{background:transparent;padding:12px 18px}
+.card-h h3{font-size:14.5px;letter-spacing:.01em}
+.kpi{border-radius:var(--radius);border-color:var(--line);padding:14px 16px;position:relative}
+.kpi .k-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);font-weight:600}
+.kpi .k-num{font-size:30px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi.accent{border-left:0;box-shadow:inset 0 3px 0 var(--accent),var(--shadow)}
+thead th{background:color-mix(in srgb,var(--ink) 4%,var(--surface));text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+tbody td{font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr:hover{background:var(--accent-wash)}
+.btn{border-radius:8px;padding:9px 16px;font-size:14px}
+.btn-primary{box-shadow:0 1px 2px rgba(16,24,40,.16)}
+.ghost-btn{border-radius:8px;border-color:var(--line)}
+.rrow{border-color:var(--line);border-radius:var(--radius)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,.ghost-btn:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ─── Phase 70: แถบข้างซ้ายเป็นลิ้นชัก (กดปุ่มขอบเพื่อพับ/เปิด จำสถานะไว้) ─── */
+#sideToggle{display:none}
+@media(min-width:1000px){
+  body.has-side .side-nav{width:232px;transition:transform .22s ease}
+  body.has-side .tabs,body.has-side .oma-search,body.has-side .oma-sub,body.has-side main,body.has-side #oqBar{transition:margin-left .22s ease}
+  body.has-side.side-closed{--sideW:26px}
+  body.has-side.side-closed #sideToggle{left:0;margin-left:0}
+  body.has-side.side-closed .side-nav{transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+  body.has-side #sideToggle{display:flex;align-items:center;justify-content:center;position:fixed;left:var(--sideW);top:calc(var(--hdrH,72px) + 16px);width:22px;height:44px;margin-left:-1px;z-index:36;background:var(--surface);color:var(--ink-soft);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;box-shadow:var(--shadow);cursor:pointer;font-size:16px;line-height:1;transition:left .22s ease,background-color .15s,color .15s}
+  body.has-side #sideToggle:hover{background:var(--accent-wash);color:var(--accent-deep)}
+  body.has-side #sideToggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+}
+@media(prefers-reduced-motion:reduce){body.has-side .side-nav,body.has-side .tabs,body.has-side main,body.has-side #sideToggle{transition:none!important}}
+@media print{#sideToggle{display:none!important}}
+
+/* Phase 71: แถบ KPI บนมือถือไม่ล้นกล่อง */
+@media(max-width:760px){#kpiRow .kpi{padding:10px 8px;min-width:0}#kpiRow .kpi .k-num{font-size:18px}#kpiRow .kpi .k-lbl{font-size:9px;letter-spacing:.02em;overflow-wrap:anywhere}}
+@media(max-width:400px){.dash-fold{min-width:0 !important}}
+#chartDaily canvas{max-width:100%}
