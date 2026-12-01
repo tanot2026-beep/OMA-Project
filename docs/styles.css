@@ -1486,3 +1486,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @media(max-width:760px){#kpiRow .kpi{padding:10px 8px;min-width:0}#kpiRow .kpi .k-num{font-size:18px}#kpiRow .kpi .k-lbl{font-size:9px;letter-spacing:.02em;overflow-wrap:anywhere}}
 @media(max-width:400px){.dash-fold{min-width:0 !important}}
 #chartDaily canvas{max-width:100%}
+.wb-pc{display:inline-flex;align-items:center;gap:6px;margin-right:6px}.wb-th{padding:0;border:1px solid var(--line,#ccc);border-radius:6px;background:none;cursor:pointer;line-height:0}.wb-th img{width:36px;height:36px;object-fit:cover;border-radius:5px}
+.wb-x{min-height:28px;padding:2px 8px;font-size:15px;line-height:1}
