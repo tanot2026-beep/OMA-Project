@@ -5722,10 +5722,10 @@ function woBuild(d,s){
   const wo=String(d.woNo||'');
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(wo||'Work Order')}</title><style>:root{--s:${s}}${WO_CSS}body{width:194mm}@media print{body{width:auto}}</style></head><body>
 <table class="pg"><tbody><tr><td>
-<div class="hd"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${WO_TITLES[typ]}</h1></div><div class="r">${wo?woBarcode('*'+wo+'*'):''}<div class="no">${esc(wo)}</div><div><b>${g('status')}</b></div></div></div>
+<div class="hd"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${WO_TITLES[typ]}</h1></div><div class="r"><div class="no">${esc(wo)}</div><div><b>${g('status')}</b></div></div></div>
 ${inner}
 </td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>
-<div class="fx"><div class="sat"><b>Satisfaction:</b>${WO_SAT.map(x=>`<span><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</div>
+<div class="fx">${sat?`<div class="sat"><b>Satisfaction:</b>${WO_SAT.map(x=>`<span><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</div>`:''}
 <table class="sig"><tr>${sg('op','Operator',1)}${sg('sp','Supervisor',1)}${sg('cu','Customer/Request By')}</tr><tr class="sig2">${sd('op')}${sd('sp')}${sd('cu')}</tr></table><div class="foot">Internal Use Only</div></div>
 </body></html>`;
 }
@@ -5765,7 +5765,7 @@ async function woOpen(wo){
   let sat=String(sv.sat||'');const mine=woMine(),pads={};
   const ta=(k,l,ph)=>`<label class="cmm-fld"><span>${l}</span><textarea class="tin" rows="2" data-x="${k}"${ph?` placeholder="${escAttr(ph)}"`:''}></textarea></label>`;
   m.body.innerHTML=`<div class="wo-sum"><span class="wo-badge">${type}</span><div><b>${esc(d.equipmentNo)}</b> ${esc(d.equipmentName)}<small>${[d.site,d.planStart||d.requestDate,d.status].filter(Boolean).map(esc).join(' · ')}</small></div></div>
-<div class="wo-lab">Satisfaction</div><div class="wo-sat" role="radiogroup" aria-label="Satisfaction">${WO_SAT.map(x=>`<button type="button" role="radio" aria-checked="${sat==x[0]}" data-s="${x[0]}" class="${sat==x[0]?'on':''}"><b>${x[0]}</b><small>${esc(x[1].slice(4))}</small></button>`).join('')}</div>
+
 <div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[1]} <small>${g[2]}</small></div><canvas width="480" height="160" aria-label="ช่องลายเซ็น ${g[1]}"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">ล้าง</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>แนบรูป</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">ใช้ที่จำไว้</button>':''}<input type="file" accept="image/*" hidden></div><input class="tin" data-n placeholder="ชื่อ" aria-label="ชื่อ ${g[1]}">${g[0]!=='cu'?'<label class="wo-rem"><input type="checkbox" data-rem><span>จำลายเซ็นในเครื่องนี้</span></label>':''}</div>`).join('')}</div>
 <details class="wo-more"><summary>รายละเอียดเพิ่มเติม</summary>${type==='PM'?ta('tasks','รายการตรวจ','งาน | Comment | Task Instruction | Remark'):''}${ta('used','อะไหล่ที่ใช้','รหัส | ชื่อ | UOM | Serial | Qty')}${type!=='PM'?ta('waste','ของเสียที่ถอดออก','รหัส | ชื่อ | UOM | Serial | Qty | อาการ')+ta('receipt','การรับของเสีย','เลขที่เอกสาร | ผู้รับ | ผู้ตรวจ'):''}${ta('activity','Activity Description')}${ta('finalRemark','Remark')}</details>`;
   m.foot.innerHTML=`<button type="button" class="btn btn-soft" id="woSave">บันทึก</button><button type="button" class="btn btn-primary" id="woPrint">${cmI('doc')}<span>พิมพ์ / PDF</span></button>`;
@@ -5777,7 +5777,6 @@ async function woOpen(wo){
   }
   m.body.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.dataset.s){sat=sat===t.dataset.s?'':t.dataset.s;m.body.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===sat;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;const pad=pads[g.dataset.g];
     if(t.dataset.a==='clear')pad.clear();
     else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();
@@ -5793,7 +5792,7 @@ async function woOpen(wo){
       sig[g]={img,name,date:(img||name)?((!pad.dirty()&&old.date)||woToday()):''};
       const rem=e.querySelector('[data-rem]');if(rem&&rem.checked&&img)keep[g]=img;});
     try{localStorage.setItem('woMySig',JSON.stringify(keep));}catch(_){}
-    const dd=Object.assign({},d,{type,satisfaction:sat,sig});m.body.querySelectorAll('[data-x]').forEach(x=>{dd[x.dataset.x]=x.value.trim();});return dd;
+    const dd=Object.assign({},d,{type,sig});m.body.querySelectorAll('[data-x]').forEach(x=>{dd[x.dataset.x]=x.value.trim();});return dd;
   };
   const save=async()=>{const dd=collect();const r=await api(ACT.saveWorkOrderSign,{wo:d.woNo,sat:sat,sig:dd.sig});toast(r&&r.ok?'บันทึกแล้ว':((r&&r.message)||'บันทึกไม่สำเร็จ'),!!(r&&r.ok));return !!(r&&r.ok);};
   m.foot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -6484,11 +6483,12 @@ const wbIsDate=s=>/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s);
 function wbDate(v){
   const p=n=>String(n).padStart(2,'0');
   if(v instanceof Date)return isNaN(v)?'':`${p(v.getDate())}/${p(v.getMonth()+1)}/${v.getFullYear()}${v.getHours()||v.getMinutes()?` ${p(v.getHours())}:${p(v.getMinutes())}`:''}`;
+  const q=String(v||'').trim().match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/);if(q)return `${q[3]}/${q[2]}/${q[1]}${q[4]?` ${q[4]}:${q[5]}`:''}`;
   const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(!m)return String(v||'').trim();
-  return `${p(m[2])}/${p(m[1])}/${m[3]}${m[4]?` ${p(m[4])}:${m[5]}`:''}`;
+  return `${p(m[1])}/${p(m[2])}/${m[3]}${m[4]?` ${p(m[4])}:${m[5]}`:''}`;
 }
 function wbParse(aoa){
-  const dstr=c=>{if(typeof c==='string'){const i=c.match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/);if(i)return `${+i[2]}/${+i[3]}/${i[1]}`+(+i[4]||+i[5]?` ${i[4]}:${i[5]}`:'');const t=c.match(/^(\d\d):(\d\d):\d\d$/);if(t)return t[1]+':'+t[2];}if(!(c instanceof Date)||isNaN(c))return String(c==null?'':c).trim();const p=n=>String(n).padStart(2,'0'),t=`${p(c.getHours())}:${p(c.getMinutes())}`;return c.getFullYear()<1950?t:`${c.getMonth()+1}/${c.getDate()}/${c.getFullYear()}`+(c.getHours()||c.getMinutes()?' '+t:'');};
+  const dstr=c=>{if(typeof c==='string'){const i=c.match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/);if(i)return `${i[1]}-${i[2]}-${i[3]}`+(+i[4]||+i[5]?` ${i[4]}:${i[5]}`:'');const t=c.match(/^(\d\d):(\d\d):\d\d$/);if(t)return t[1]+':'+t[2];}if(!(c instanceof Date)||isNaN(c))return String(c==null?'':c).trim();const p=n=>String(n).padStart(2,'0'),t=`${p(c.getHours())}:${p(c.getMinutes())}`;return c.getFullYear()<1950?t:`${c.getFullYear()}-${p(c.getMonth()+1)}-${p(c.getDate())}`+(c.getHours()||c.getMinutes()?' '+t:'');};/* ISO กันสลับเดือน/วัน; ข้อความ dd/mm/yyyy จากไฟล์คงเดิม */
   const rows=aoa.map(r=>(r||[]).map(dstr)),d={type:'',woNo:'',status:'',tasks:[],used:[],waste:[],receipt:[],activity:'',remark:'',photos:{before:'',after:''}};
   const txt=r=>r.filter(x=>x!==''),first=r=>txt(r)[0]||'';
   let mode='',hdr=null;
@@ -6585,7 +6585,7 @@ function wbSplitDT(s){const m=String(s||'').match(/^(\S+)(?:\s+(\S+))?/);return 
 function wbSheetHtml(d,sg){
   const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=+d.satisfaction||+d._sat||0;
   const TT=pm?'ใบงานบำรุงรักษาเชิงป้องกัน<br>(Preventive Maintenance Work Order)':'ใบงานบำรุงรักษาเชิงแก้ไขปรับปรุง<br>(Corrective Maintenance Work Order)';
-  const hd=(t1,t2)=>`<div class="hd"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r">${t2?'':woBarcode('*'+d.woNo+'*')}<div class="st">${t2?'':g('status')}</div></div></div>`;
+  const hd=(t1,t2)=>`<div class="hd${t2?' p2':''}"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r">${!pm&&!t2?woBarcode('*'+d.woNo+'*'):''}<div class="st">${t2?'':g('status')}</div></div></div>`;
   const S=t=>`<div class="sec">${t}</div>`;
   const row=(a,b,c,e)=>`<tr><td class="k">${a}</td><td>${b}</td>${c!=null?`<td class="k">${c}</td><td>${e}</td>`:''}</tr>`;
   const wide=(a,b)=>`<tr><td class="k">${a}</td><td colspan="3">${b}</td></tr>`;
@@ -6599,13 +6599,13 @@ function wbSheetHtml(d,sg){
   let body;
   if(pm){
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่ควรเริ่ม:',g('planStart'),'หมายเลขเครื่อง:',g('serial'))}${row('เวลาปฏิบัติงานปกติ:',g('normalTime'),'ฝ่าย',g('dept'))}${row('รหัสโปรแกรมการปฏิบัติงาน:',g('program'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('รหัสขั้นตอนการปฏิบัติงาน:',g('stepCode'),'พนักงาน:',g('employee'))}${wide('ความสำคัญ:',g('priority'))}${wide('รายละเอียดงาน:',g('detail'))}</table>${work}
-${S('หัวข้อการปฏิบัติงาน')}<table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:22%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:31%">ข้อความเพิ่มเติม</th><th style="width:20%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
+<div class="sec w">หัวข้อการปฏิบัติงาน</div><table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:22%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:31%">ข้อความเพิ่มเติม</th><th style="width:20%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
 ${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th rowspan="2" style="width:13%">รายการอะไหล่</th><th rowspan="2" style="width:31%">ชื่ออะไหล่</th><th rowspan="2" style="width:7%">หน่วย</th><th colspan="2">รายการเปลี่ยน</th><th colspan="2">รายการของเสีย</th></tr><tr><th style="width:17%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:18%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th></tr></thead><tbody>${[...d.used,...Array(Math.max(0,4-d.used.length)).fill([])].map(r=>`<tr>${[0,1,2,3,4,5,6].map(i=>`<td style="height:17px">${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }else{
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่แจ้ง:',g('reqDate'),'หมายเลขเครื่อง:',g('serial'))}${row('วันและเวลาที่ต้องแล้วเสร็จ:',g('planFinish'),'ฝ่าย',g('dept'))}${row('เลขที่คำร้อง:',g('reqNo'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('ผู้แจ้งซ่อม:',g('requester'),'พนักงาน:',g('employee'))}${wide('รับแจ้งซ่อมโดย:',g('receivedBy'))}</table>
 <table><tr><td class="k">Contact name / Phone no. :</td><td>${g('contact')}</td><td style="width:8%">Refer :</td><td style="width:14%">${g('refer')}</td><td style="width:11%">ความสำคัญ:</td><td style="width:16%">${g('priority')}</td></tr></table>
 <table><tr><td class="k">รายละเอียดการแจ้งซ่อม:</td><td style="white-space:pre-wrap">${g('problem')}</td></tr></table>${work}${act}
-${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th colspan="6">รายการอุปกรณ์ที่ใช้ในการเปลี่ยน</th></tr><tr><th style="width:13%">หมายเลขอะไหล่</th><th>ชื่ออะไหล่</th><th style="width:8%">หน่วย</th><th style="width:16%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:16%">หมายเหตุ</th></tr></thead><tbody>${grid(d.used,7)}</tbody></table>
+${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th colspan="6">รายการอุปกรณ์ที่ใช้ในการเปลี่ยน</th></tr><tr><th style="width:13%">หมายเลขอะไหล่</th><th>ชื่ออะไหล่</th><th style="width:8%">หน่วย</th><th style="width:16%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:16%">หมายเหตุ</th></tr></thead><tbody>${grid(d.used,6)}</tbody></table>
 <table><thead><tr><th colspan="6">รายการของเสียที่ถอดออกมาจากงานซ่อม</th></tr><tr><th style="width:13%">หมายเลขอะไหล่</th><th>ชื่ออะไหล่</th><th style="width:8%">หน่วย</th><th style="width:16%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:16%">อาการข้อบกพร่องอุปกรณ์</th></tr></thead><tbody>${grid(d.waste,6)}</tbody></table>
 <table><thead><tr><th colspan="3">รายละเอียดการรับของเสียที่ถอดออกมาจากงานซ่อม</th></tr></thead><tbody><tr><td style="width:40%"><b>เลขที่เอกสารการรับเข้า</b> ${esc(d.receipt[0]||'')}</td><td><b>ผู้รับ</b> ${esc(d.receipt[1]||'')}</td><td><b>ผู้ตรวจ</b> ${esc(d.receipt[2]||'')}</td></tr></tbody></table>`;
   }
@@ -6613,16 +6613,16 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const sc=(k,lab)=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="sc"><span class="lb">${lab}</span>${x.img?`<img class="sg" src="${esc(x.img)}" alt="">`:'&nbsp;'}${x.name?`<small>( ${esc(x.name)} )</small>`:''}</td>`;};
   const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="dt"><span class="dl">วันที่</span>${(x.img||x.name)?esc(sg.useWoDate?dt:sg.today):'&nbsp;'}</td>`;};
   const sigT=`<table class="sig"><tr>${sc('op','ผู้ปฏิบัติงาน')}${sc('sp','หัวหน้างาน')}${sc('cu','ลูกค้า/ผู้แจ้งงาน')}</tr><tr>${sd('op')}${sd('sp')}${sd('cu')}</tr></table>`;
-  const satT=`<table><tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr><tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
-  const p1=`<section class="sh"><div class="in">${hd(TT)}${body}${satT}${sigT}<div class="ft">Internal Use Only</div></div></section>`;
+  const satT=`<table>${sat?`<tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr>`:''}<tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
+  const p1=`<section class="sh${pm?' pm':''}"><div class="in">${hd(TT)}<div class="bd">${body}${satT}${sigT}<div class="ft">Internal Use Only</div></div></div></section>`;
   if(pm)return p1;
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
-  return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By')}<div class="ft">Internal Use Only</div></div></section>`;
+  return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}<div class="bd">${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By').replace(/วันที่/g,'Date')}<div class="ft">Internal Use Only</div></div></div></section>`;
 }
-const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{background:#f3f3f3;text-align:center;font-weight:700}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:14px;line-height:1.25}.hd .r{text-align:right}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:12px}.st{font-weight:700;font-size:12px}.sec{background:#e3e3e3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:34px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:20px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
+const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.in{padding:0 1px}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{text-align:center;font-weight:700}.tk th{background:#d3d3d3}.sec.w{background:none}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:16px;line-height:1.55}.hd .r{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}.hd h1,.hd .no,.hd .st{font-family:Arial,Helvetica,Loma,Tahoma,sans-serif;font-weight:700}.pm .hd h1,.pm .hd .no,.pm .hd .st{font-size:14.5px}.hd.p2 img{width:22mm}.hd .bc{width:100%;height:30px}.hd .no{font-weight:700;font-size:16px}.st{font-weight:700;font-size:16px}.sec{background:#d3d3d3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:56px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:40px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;padding:3mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
 /* บีบให้พอดี 1 หน้าต่อแผ่น (ลดสเกลทีละน้อย ขั้นต่ำ 50%) */
 const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
-const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,z=1;n.style.width="194mm";while(n.scrollHeight*z>A&&z>.5){z-=.02;n.style.zoom=z;n.style.width=(194/z)+"mm";}if(F&&z>=1){var g=function(){n.style.zoom=z;n.style.width=(194/z)+"mm";};while(n.scrollHeight*z<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight*z>A&&z>1){z-=.02;g();}}});})();';
+const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,b=n.querySelector(".bd")||n,z=1,g=function(){b.style.zoom=z;};n.style.width="194mm";while(n.scrollHeight>A&&z>.5){z-=.02;g();}if(F&&z>=1){while(n.scrollHeight<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight>A&&z>1){z-=.02;g();}}});})();/* ย่อเฉพาะตัวใบงาน หัวกระดาษคงขนาด */';
 function wbDoc(list,sg){return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบงาน</title><style>${WB_CSS}</style></head><body>${list.map(d=>wbSheetHtml(d,sg)).join('')}`;}
 function wbPrint(list,sg){
   const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาต pop-up แล้วลองอีกครั้ง',false);return false;}
@@ -6675,7 +6675,7 @@ function wbOpen(){
   const mine=woMine();
   m.body.innerHTML=`<div class="wb-drop"><label class="btn btn-soft"><input type="file" id="wbF" accept=".xls,.xlsx" multiple hidden><span>${cmI('doc')} เลือกไฟล์ Excel ใบงาน (PM / CM) จาก CMMS — เลือกได้หลายไฟล์</span></label><small>ไฟล์ Report Work Order ที่ export จาก CMMS · ใบที่แก้ไขในหน้านี้ไม่ต้องกรอกซ้ำ</small></div>
 <div id="wbList"></div>
-<div class="wo-lab">ประเมินความพึงพอใจ (ใช้กับทุกใบที่ติ๊กไว้)</div><div class="wo-sat" role="radiogroup">${WO_SAT.map(x=>`<button type="button" role="radio" aria-checked="false" data-s="${x[0]}"><b>${x[0]}</b><small>${esc(x[1].slice(4))}</small></button>`).join('')}</div>
+
 <div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[1]} <small>${g[2]}</small></div><canvas width="480" height="160" aria-label="ช่องลายเซ็น ${g[1]}"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">ล้าง</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>แนบรูป</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">ใช้ที่จำไว้</button>':''}<input type="file" accept="image/*" hidden></div><input class="tin" data-n placeholder="ชื่อ" aria-label="ชื่อ ${g[1]}"></div>`).join('')}</div>
 <label class="wo-rem"><input type="checkbox" id="wbFill" checked><span>ขยายให้เต็มหน้ากระดาษ A4 (ไม่ติ๊ก = ขนาดปกติ ย่อเฉพาะเมื่อล้น)</span></label>
 <label class="wo-rem"><input type="checkbox" id="wbDate" checked><span>วันที่ใต้ลายเซ็น = วันที่ปฏิบัติงานของแต่ละใบ (ไม่ติ๊ก = วันนี้)</span></label>`;
@@ -6687,7 +6687,7 @@ function wbOpen(){
   const paint0=paint;paint=()=>{paint0();chk();};WB.paint=()=>paint();
   paint();
   const sgOf=()=>{const sig={};m.body.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g,img=pads[g].toData(),name=e.querySelector('[data-n]').value.trim();sig[g]={img,name};});return {sig,today:woToday(),useWoDate:m.body.querySelector('#wbDate').checked,fill:m.body.querySelector('#wbFill').checked};};
-  const sel=()=>{const s=+WB.sat||0;return WB.list.filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:s||+d._sat||0}));};/* ไม่ได้เลือกในเว็บ → ใช้ค่าที่ติ๊กในเอกสาร */
+  const sel=()=>WB.list.filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:+d._sat||0}));/* ใช้ค่าที่ติ๊กในเอกสารเท่านั้น (ไม่มีเลือกในเว็บ) */
   m.body.addEventListener('change',async e=>{
     const t=e.target;
     if(t.id==='wbF'){const out=[];for(const f of t.files){try{out.push(...await wbReadFile(f));}catch(x){toast('อ่านไฟล์ไม่ได้: '+f.name,false);}}t.value='';
@@ -6709,14 +6709,13 @@ function wbOpen(){
   });
   m.body.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.dataset.s){WB.sat=WB.sat===t.dataset.s?'':t.dataset.s;m.body.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===WB.sat;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});return;}
     if(t.dataset.edit!=null){const d=WB.list[+t.dataset.edit];d.ed=!d.ed;paint();return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
   });
   m.foot.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;const L=sel();if(!L.length){toast('เลือกใบงานก่อน',false);return;}
-    if(b.id==='wbPrint'){const sg=sgOf();if(wbPrint(L,sg))await wbSaveRecs(L,sg);}
+    if(b.id==='wbPrint'){const sg=sgOf();wbPrint(L,sg);}
     else if(b.id==='wbPng'){b.disabled=true;try{const sg=sgOf();for(const d of L){const n=d.type==='CM'?2:1;for(let p=0;p<n;p++){const bl=await wbPng(d,sg,p);if(!bl)continue;const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=d.woNo+(n>1?'_p'+(p+1):'')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}}await wbSaveRecs(L,sg);}catch(x){toast('สร้างรูปไม่สำเร็จ ลองใช้พิมพ์/PDF แทน',false);}b.disabled=false;}
   });
   WB.paint=paint;window.__wb=WB;return m;
@@ -6778,7 +6777,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 75 · 30 Nov 2026';
+const APP_BUILD='Phase 80 · 1 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
