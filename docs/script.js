@@ -6583,7 +6583,7 @@ ${ta('used','อะไหล่ที่ใช้ (1 บรรทัด/ชิ�
 }
 function wbSplitDT(s){const m=String(s||'').match(/^(\S+)(?:\s+(\S+))?/);return [m?m[1]:'',m&&m[2]?m[2]:''];}
 function wbSheetHtml(d,sg){
-  const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=+d.satisfaction||+d._sat||0;
+  const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=0;/* ไม่ติ๊กให้ ติ๊กด้วยมือหน้างาน */
   const TT=pm?'ใบงานบำรุงรักษาเชิงป้องกัน<br>(Preventive Maintenance Work Order)':'ใบงานบำรุงรักษาเชิงแก้ไขปรับปรุง<br>(Corrective Maintenance Work Order)';
   const hd=(t1,t2)=>`<div class="hd${t2?' p2':''}"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r">${!pm&&!t2?woBarcode('*'+d.woNo+'*')+'<div class="bt">*'+esc(d.woNo)+'*</div>':''}<div class="st">${t2?'':g('status')}</div></div></div>`;
   const S=t=>`<div class="sec">${t}</div>`;
@@ -6613,7 +6613,7 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const sc=(k,lab)=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="sc"><span class="lb">${lab}</span>${x.img?`<img class="sg" src="${esc(x.img)}" alt="">`:'&nbsp;'}${x.name?`<small>( ${esc(x.name)} )</small>`:''}</td>`;};
   const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="dt"><span class="dl">วันที่</span>${(x.img||x.name)?esc(sg.useWoDate?dt:sg.today):'&nbsp;'}</td>`;};
   const sigT=`<table class="sig"><tr>${sc('op','ผู้ปฏิบัติงาน')}${sc('sp','หัวหน้างาน')}${sc('cu','ลูกค้า/ผู้แจ้งงาน')}</tr><tr>${sd('op')}${sd('sp')}${sd('cu')}</tr></table>`;
-  const satT=`<table>${sat?`<tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr>`:''}<tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
+  const satT=`<table><tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr><tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
   const p1=`<section class="sh${pm?' pm':''}"><div class="in">${hd(TT)}<div class="bd">${body}${satT}${sigT}<div class="ft">Internal Use Only</div></div></div></section>`;
   if(pm)return p1;
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
@@ -6687,7 +6687,7 @@ function wbOpen(){
   const paint0=paint;paint=()=>{const sc=[];for(let n=m.body;n;n=n.parentElement)if(n.scrollTop)sc.push([n,n.scrollTop]);paint0();chk();sc.forEach(([n,v])=>{n.scrollTop=v;});};WB.paint=()=>paint();
   paint();
   const sgOf=()=>{const sig={};m.body.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g,img=pads[g].toData(),name=e.querySelector('[data-n]').value.trim();sig[g]={img,name};});return {sig,today:woToday(),useWoDate:m.body.querySelector('#wbDate').checked,fill:m.body.querySelector('#wbFill').checked};};
-  const sel=()=>WB.list.filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:+d._sat||0}));/* ใช้ค่าที่ติ๊กในเอกสารเท่านั้น (ไม่มีเลือกในเว็บ) */
+  const sel=()=>WB.list.filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:0}));/* ใช้ค่าที่ติ๊กในเอกสารเท่านั้น (ไม่มีเลือกในเว็บ) */
   m.body.addEventListener('change',async e=>{
     const t=e.target;
     if(t.id==='wbF'){const out=[];for(const f of t.files){try{out.push(...await wbReadFile(f));}catch(x){toast('อ่านไฟล์ไม่ได้: '+f.name,false);}}t.value='';
@@ -6782,7 +6782,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 83 · 1 Dec 2026';
+const APP_BUILD='Phase 85 · 1 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
