@@ -4281,7 +4281,7 @@ function paintCctv(){
   const _pr=paintReadingField;paintReadingField=function(){_pr();try{paintCctv();}catch(e){}};
   const _rf=resetForm;resetForm=function(){ccReset();_rf();try{paintCctv();}catch(x){}};
   /* หัวหน้าทีม/ผู้ตรวจที่มีโครงการเดียว: เลือกโครงการให้อัตโนมัติเมื่อเปิดหน้า Add Record */
-  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tab[data-tab="add"]');if(!t)return;setTimeout(()=>{try{const role=AUTH.user&&AUTH.user.role;const ps=String((AUTH.user&&AUTH.user.project)||'').split(',').map(x=>x.trim()).filter(Boolean);if(!sel.project&&(role==='leader'||role==='inspector')&&ps.length===1)choose('project',ps[0]);}catch(x){}},60);});
+  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tab[data-tab="add"]');if(!t)return;setTimeout(()=>{try{const role=AUTH.user&&AUTH.user.role;const ps=String((AUTH.user&&AUTH.user.project)||'').split(',').map(x=>x.trim()).filter(Boolean);if(!sel.project&&(role==='leader'||role==='inspector')&&ps.length===1)choose('project',ps[0]);else if(!sel.project&&ps.length&&ps.every(p=>isPlate(p)))choose('project',ps[0]);}catch(x){}},60);});
   document.addEventListener('click',e=>{if(e.target&&e.target.id==='saveBtn'&&isCctv(sel.project)&&!cctvValidate()){e.stopImmediatePropagation();e.preventDefault();}},true);
 })();
 
@@ -4602,7 +4602,8 @@ function plRefresh(){
 function paintPlate(){
   const panel=$('#panel-add');if(!panel)return;
   const on=isPlate(sel.project);
-  panel.classList.toggle('pl-mode',on);
+  panel.classList.toggle('pl-mode',on);panel.classList.toggle('pl-new',on&&!editingId);
+  if(on&&!editingId&&!$('#wbCard')){const w=document.createElement('div');w.id='wbCard';w.className='card';w.innerHTML='<div class="card-b"></div>';const c0=panel.querySelector('.card');c0.parentNode.insertBefore(w,c0.nextSibling);wbOpen(w.firstChild);}
   let box=$('#plateField');
   if(!on){if(box)box.style.display='none';plSlots();return;}
   if(!box){box=document.createElement('div');box.id='plateField';box.className='card';const first=panel.querySelector('.card');first.parentNode.insertBefore(box,first.nextSibling);}
@@ -6574,7 +6575,7 @@ const wbUsedTxt=d=>(d.used||[]).map(r=>(r||[]).join(' | ')).join('\n');
 const wbUsedParse=t=>String(t||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.some(x=>x));
 function wbEditor(d,i){
   const ta=(k,l,v,rw)=>`<label class="cmm-fld"><span>${l}</span><textarea class="tin" rows="${rw||2}" data-ed="${i}:${k}">${esc(v||'')}</textarea></label>`;
-  return `<tr class="wb-ed"><td colspan="8"><div class="wb-edg">
+  return `<tr class="wb-ed"><td colspan="7"><div class="wb-edg">
 <label class="cmm-fld"><span>สถานะ</span><input class="tin" data-ed="${i}:status" value="${escAttr(d.status)}" list="wbStL"></label>
 <label class="cmm-fld"><span>เริ่มปฏิบัติงานจริง</span><input class="tin" type="datetime-local" data-ed="${i}:actualStart" value="${escAttr(wbLoc(d.actualStart))}"></label>
 <label class="cmm-fld"><span>ปฏิบัติงานเสร็จสิ้น</span><input class="tin" type="datetime-local" data-ed="${i}:actualFinish" value="${escAttr(wbLoc(d.actualFinish))}"></label>
@@ -6585,7 +6586,7 @@ function wbSplitDT(s){const m=String(s||'').match(/^(\S+)(?:\s+(\S+))?/);return 
 function wbSheetHtml(d,sg){
   const g=k=>esc(d[k]==null?'':d[k]),pm=d.type==='PM',sat=0;/* ไม่ติ๊กให้ ติ๊กด้วยมือหน้างาน */
   const TT=pm?'ใบงานบำรุงรักษาเชิงป้องกัน<br>(Preventive Maintenance Work Order)':'ใบงานบำรุงรักษาเชิงแก้ไขปรับปรุง<br>(Corrective Maintenance Work Order)';
-  const hd=(t1,t2)=>`<div class="hd${t2?' p2':''}"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r">${!pm&&!t2?woBarcode('*'+d.woNo+'*')+'<div class="bt">*'+esc(d.woNo)+'*</div>':''}<div class="st">${t2?'':g('status')}</div></div></div>`;
+  const hd=(t1,t2)=>`<div class="hd${t2?' p2':''}"><img src="${WO_LOGO}" alt="AMR Asia"><div><h1>${t1}</h1><div class="no">${esc(d.woNo)}</div></div><div class="r${!pm&&!t2?' bcr':''}">${!pm&&!t2?woBarcode('*'+d.woNo+'*'):''}<div class="st">${t2?'':g('status')}</div></div></div>`;
   const S=t=>`<div class="sec">${t}</div>`;
   const row=(a,b,c,e)=>`<tr><td class="k">${a}</td><td>${b}</td>${c!=null?`<td class="k">${c}</td><td>${e}</td>`:''}</tr>`;
   const wide=(a,b)=>`<tr><td class="k">${a}</td><td colspan="3">${b}</td></tr>`;
@@ -6610,8 +6611,8 @@ ${S('รายละเอียดของการเปลี่ยนอุ
 <table><thead><tr><th colspan="3">รายละเอียดการรับของเสียที่ถอดออกมาจากงานซ่อม</th></tr></thead><tbody><tr><td style="width:40%"><b>เลขที่เอกสารการรับเข้า</b> ${esc(d.receipt[0]||'')}</td><td><b>ผู้รับ</b> ${esc(d.receipt[1]||'')}</td><td><b>ผู้ตรวจ</b> ${esc(d.receipt[2]||'')}</td></tr></tbody></table>`;
   }
   const dt=wbSplitDT(d.actualFinish||d.actualStart||d.planStart||d.reqDate)[0]||sg.today;
-  const sc=(k,lab)=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="sc"><span class="lb">${lab}</span>${x.img?`<img class="sg" src="${esc(x.img)}" alt="">`:'&nbsp;'}${x.name?`<small>( ${esc(x.name)} )</small>`:''}</td>`;};
-  const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="dt"><span class="dl">วันที่</span>${(x.img||x.name)?esc(sg.useWoDate?dt:sg.today):'&nbsp;'}</td>`;};
+  const sc=(k,lab)=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="sc"><span class="lb">${lab}</span>${x.img?`<img class="sg" src="${esc(x.img)}" alt="">`:'&nbsp;'}</td>`;};
+  const sd=k=>{const x=(sg.sig&&sg.sig[k])||{};return `<td class="dt"><span class="dl">วันที่</span>${(x.img||k==='op'||k==='cu')?esc(sg.useWoDate?dt:sg.today):'&nbsp;'}</td>`;};
   const sigT=`<table class="sig"><tr>${sc('op','ผู้ปฏิบัติงาน')}${sc('sp','หัวหน้างาน')}${sc('cu','ลูกค้า/ผู้แจ้งงาน')}</tr><tr>${sd('op')}${sd('sp')}${sd('cu')}</tr></table>`;
   const satT=`<table><tr><td class="k">ประเมินผลความพึงพอใจ:</td><td>${WO_SAT.map(x=>`<span class="sv"><span class="cb">${x[0]===sat?'✓':''}</span>${x[1]}</span>`).join('')}</td></tr><tr><td class="k"><b>${pm?'หมายเหตุ:':'โปรดสังเกต'}</b></td><td>${g('remark')}</td></tr></table>`;
   const p1=`<section class="sh${pm?' pm':''}"><div class="in">${hd(TT)}<div class="bd">${body}${satT}${sigT}<div class="ft">Internal Use Only</div></div></div></section>`;
@@ -6619,7 +6620,7 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
   return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}<div class="bd">${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By').replace(/วันที่/g,'Date')}<div class="ft">Internal Use Only</div></div></div></section>`;
 }
-const WB_CSS='@page{size:A4;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.in{padding:0 1px}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:194mm;height:281mm;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{text-align:center;font-weight:700}.tk th{background:#d3d3d3}.sec.w{background:none}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:4px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:16px;line-height:1.55}.hd .r{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}.hd h1,.hd .no,.hd .st{font-family:Arial,Helvetica,Loma,Tahoma,sans-serif;font-weight:700}.pm .hd h1,.pm .hd .no,.pm .hd .st{font-size:14.5px}.hd.p2 img{width:22mm}.hd .bc{width:100%;height:24px}.hd .bt{width:100%;text-align:center;font:700 11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.08em;white-space:nowrap}.hd .no{font-weight:700;font-size:16px}.st{font-weight:700;font-size:16px}.sec{background:#d3d3d3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:56px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:40px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;padding:3mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
+const WB_CSS='@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.in{padding:0 1px}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:210mm;height:296mm;padding:8mm 8mm 7mm;overflow:hidden;page-break-after:always;break-after:page;margin:0}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{text-align:center;font-weight:700}.tk th{background:#d3d3d3}.sec.w{background:none}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:8px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:16px;line-height:1.55}.hd .r{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}.hd h1,.hd .no,.hd .st{font-family:Arial,Helvetica,Loma,Tahoma,sans-serif;font-weight:700}.pm .hd h1,.pm .hd .no,.pm .hd .st{font-size:14.5px}.hd.p2 img{width:22mm}.hd .bc{width:100%;height:26px}.hd .r.bcr{justify-content:flex-start}.hd .bcr .st{margin-top:2px;line-height:1.1}.hd .no{font-weight:700;font-size:16px}.st{font-weight:700;font-size:16px}.sec{background:#d3d3d3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:56px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:40px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;padding:3mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
 /* บีบให้พอดี 1 หน้าต่อแผ่น (ลดสเกลทีละน้อย ขั้นต่ำ 50%) */
 const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
 const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,b=n.querySelector(".bd")||n,z=1,g=function(){b.style.zoom=z;};n.style.width="194mm";while(n.scrollHeight>A&&z>.5){z-=.02;g();}if(F&&z>=1){while(n.scrollHeight<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight>A&&z>1){z-=.02;g();}}});})();/* ย่อเฉพาะตัวใบงาน หัวกระดาษคงขนาด */';
@@ -6635,7 +6636,7 @@ async function wbPng(d,sg,page){
   const D=fr.contentDocument;try{D.defaultView.eval(wbFit(sg&&sg.fill));}catch(e){}
   const sh=D.querySelectorAll('.sh')[page||0];if(!sh){fr.remove();return null;}
   const xml=new XMLSerializer().serializeToString(sh),W=794,H=1123;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${W}px;height:${H}px;padding:30px 30px;box-sizing:border-box;font:9.5px/1.28 Loma,Tahoma,sans-serif;color:#000"><style>${WB_CSS.replace(/@page\{[^}]*\}/,'')}</style>${xml}</div></foreignObject></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${W}px;height:${H}px;padding:0;box-sizing:border-box;font:9.5px/1.28 Loma,Tahoma,sans-serif;color:#000"><style>${WB_CSS.replace(/@page\{[^}]*\}/,'')}</style>${xml}</div></foreignObject></svg>`;
   fr.remove();
   const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
   const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
@@ -6648,8 +6649,8 @@ async function wbPhoto(file){
 }
 /* Phase 54: กดพิมพ์/ดาวน์โหลดใบงาน → บันทึกเป็นรายการ (Record) ให้เลย 1 ใบงาน = 1 รายการ; ใบที่มีเลขใบงานในระบบแล้วข้าม */
 async function wbSaveRecs(L,sg){
-  const P=sel.project;if(!P||!isPlate(P)||!AUTH.token)return;
-  let ok=0,dup=0;const bad=[];
+  const P=sel.project;if(!P||!isPlate(P)||!AUTH.token)return [];
+  let ok=0,dup=0;const bad=[],done=[];
   for(const d of L){
     const wo=String(d.woNo||'').trim();if(!wo)continue;
     if(entries.some(x=>x.project===P&&String(x.checks||'').includes('"wo":"'+wo+'"'))){dup++;continue;}
@@ -6664,36 +6665,45 @@ async function wbSaveRecs(L,sg){
     const payload={record:rec,images:{main:main||'',sticker:ph.before||'',img3:ph.after||'',img4:''}};
     let r=navigator.onLine?await api(ACT.createRecord,payload):{ok:false,error:'NETWORK'};
     if(r&&r.error==='NETWORK')r={ok:await oqEnqueue(payload)};
-    if(r&&r.ok)ok++;else bad.push(wo);
+    if(r&&r.ok){ok++;done.push(wo);}else bad.push(wo);
   }
   if(ok){try{await loadRecords();updateStats();}catch(e){}}
   toast((ok?`บันทึกเป็นรายการแล้ว ${ok} ใบ`:'')+(dup?` · มีในระบบแล้ว ${dup} ใบ`:'')+(bad.length?` · บันทึกไม่ได้ (ไม่พบเครื่องใน Master หรือส่งไม่สำเร็จ): ${bad.join(', ')}`:''),!bad.length);
+  return done;
 }
-function wbOpen(){
-  const WB={list:[],pick:{},sat:'',sat0:true};const pads={};
-  const m=cmModal({title:'ใบงาน PM / CM (แบบ CMMS)',wide:true,body:''});
-  const mine=woMine();
-  m.body.innerHTML=`<div class="wb-drop"><label class="btn btn-soft"><input type="file" id="wbF" accept=".xls,.xlsx" multiple hidden><span>${cmI('doc')} เลือกไฟล์ Excel ใบงาน (PM / CM) จาก CMMS — เลือกได้หลายไฟล์</span></label><small>ไฟล์ Report Work Order ที่ export จาก CMMS · ใบที่แก้ไขในหน้านี้ไม่ต้องกรอกซ้ำ</small></div>
-<div id="wbList"></div>
-
-<div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[1]} <small>${g[2]}</small></div><canvas width="480" height="160" aria-label="ช่องลายเซ็น ${g[1]}"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">ล้าง</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>แนบรูป</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">ใช้ที่จำไว้</button>':''}<input type="file" accept="image/*" hidden></div><input class="tin" data-n placeholder="ชื่อ" aria-label="ชื่อ ${g[1]}"></div>`).join('')}</div>
-<label class="wo-rem"><input type="checkbox" id="wbFill" checked><span>ขยายให้เต็มหน้ากระดาษ A4 (ไม่ติ๊ก = ขนาดปกติ ย่อเฉพาะเมื่อล้น)</span></label>
-<label class="wo-rem"><input type="checkbox" id="wbDate" checked><span>วันที่ใต้ลายเซ็น = วันที่ปฏิบัติงานของแต่ละใบ (ไม่ติ๊ก = วันนี้)</span></label>`;
-  m.foot.innerHTML='<button type="button" class="btn btn-soft" id="wbPng">ดาวน์โหลดเป็นรูป (ต่อหน้า)</button><button type="button" class="btn btn-primary" id="wbPrint">'+cmI('doc')+'<span>พิมพ์ / PDF ทั้งหมด</span></button>';
-  WO_SIGS.forEach(g=>{pads[g[0]]=woPad(m.body.querySelector(`.wo-sig[data-g="${g[0]}"] canvas`));});
-  let paint=()=>{m.body.querySelector('#wbList').innerHTML=WB.list.length?`<div class="cm-wrap"><table class="cm-tbl"><thead><tr><th><input type="checkbox" id="wbAll" ${WB.list.every(d=>d.on!==false)?'checked':''} aria-label="เลือกทั้งหมด"></th><th>เลขที่ใบงาน</th><th>ประเภท</th><th>เครื่อง</th><th>วันที่</th><th>สถานะ</th><th>รูปก่อน / หลังซ่อม (CM)</th><th></th></tr></thead><tbody>${WB.list.map((d,i)=>`<tr><td><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="เลือก ${escAttr(d.woNo)}"></td><td><b>${esc(d.woNo)}</b></td><td>${d.type}</td><td>${esc(d.equipmentNo)}</td><td>${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</td><td>${stPill(d.status)}</td><td>${d.type==='CM'?['before','after'].map(k=>`<span class="wb-pc"><label class="btn btn-soft wb-ph"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${d.photos[k]?'✓ ':''}${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}</span></label>${d.photos[k]?`<button type="button" class="wb-th" data-view="${i}:${k}" aria-label="ดูรูป${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}"><img src="${d.photos[k]}" alt=""></button><button type="button" class="btn btn-soft wb-x" data-del="${i}:${k}" aria-label="ลบรูป">×</button>`:''}</span>`).join(''):'—'}</td><td><button type="button" class="btn btn-soft" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'ซ่อนข้อมูล':'กรอก / แก้ข้อมูล'}</button></td></tr>${d.ed?wbEditor(d,i):''}`).join('')}</tbody></table></div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'<div class="cm-msg">ยังไม่ได้เลือกไฟล์</div>';};
-  const chk=()=>{const cms=WB.list.filter(d=>d.type==='CM'&&d.on!==false),miss=cms.filter(d=>!d.photos.before||!d.photos.after);let c=m.body.querySelector('#wbChk');if(!c){c=document.createElement('div');c.id='wbChk';c.className='wo-rem';m.body.querySelector('#wbList').before(c);}
-    c.innerHTML=cms.length?`<b>รูปก่อน/หลังซ่อม (CM): ครบ ${cms.length-miss.length}/${cms.length} ใบ</b>${miss.length?' · ยังขาด: '+miss.map(d=>esc(d.woNo)).join(', '):' ✓'} <button type="button" class="btn btn-soft" id="wbMiss">เรียงใบที่ขาดรูปไว้บน</button> <button type="button" class="btn btn-soft" id="wbCm">เลือกเฉพาะ CM</button> <label class="btn btn-soft" style="cursor:pointer">แนบรูปหลายรูปพร้อมกัน<input type="file" id="wbBulk" accept="image/*" multiple hidden></label><small>ตั้งชื่อไฟล์ให้มีเลขใบงาน + before/after หรือ ก่อน/หลัง ระบบจัดให้เอง; รูปที่เหลือจัดตามลำดับชื่อไฟล์ (ก่อน, หลัง) ตามเลขใบงาน</small>`:'';};
-  const paint0=paint;paint=()=>{const sc=[];for(let n=m.body;n;n=n.parentElement)if(n.scrollTop)sc.push([n,n.scrollTop]);paint0();chk();sc.forEach(([n,v])=>{n.scrollTop=v;});};WB.paint=()=>paint();
-  paint();
-  const sgOf=()=>{const sig={};m.body.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g,img=pads[g].toData(),name=e.querySelector('[data-n]').value.trim();sig[g]={img,name};});return {sig,today:woToday(),useWoDate:m.body.querySelector('#wbDate').checked,fill:m.body.querySelector('#wbFill').checked};};
-  const sel=()=>WB.list.filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:0}));/* ใช้ค่าที่ติ๊กในเอกสารเท่านั้น (ไม่มีเลือกในเว็บ) */
-  m.body.addEventListener('change',async e=>{
+function wbOpen(host,type){
+  let m0=null;if(!host){m0=cmModal({title:'ใบงาน PM / CM',wide:true,body:''});host=m0.body;}
+  const WB={list:[],view:type||(m0?'PM':'')},pads={},mine=woMine();
+  host.innerHTML=`<div class="wb-tabs" role="tablist"><button type="button" role="tab" data-t="PM">PM</button><button type="button" role="tab" data-t="CM">CM</button></div>
+<div id="wbChk" class="wb-chk" hidden></div><div id="wbList"></div>
+<div class="wb-go" hidden><div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[1]} <small>${g[2]}</small></div><canvas width="480" height="160" aria-label="ช่องลายเซ็น ${g[1]}"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">ล้าง</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>แนบรูป</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">ใช้ที่จำไว้</button>':''}<input type="file" accept="image/*" hidden></div></div>`).join('')}</div>
+<div class="wb-act"><button type="button" class="btn btn-soft" id="wbPrint">PDF</button><button type="button" class="btn btn-primary" id="wbSave">SAVE</button></div></div>`;
+  WO_SIGS.forEach(g=>{pads[g[0]]=woPad(host.querySelector(`.wo-sig[data-g="${g[0]}"] canvas`));});
+  const rows=()=>WB.list.map((d,i)=>[d,i]).filter(([d])=>d.type===WB.view);
+  const paint=()=>{
+    const R=rows(),cm=WB.view==='CM';
+    host.querySelectorAll('.wb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===WB.view));
+    host.querySelector('.wb-go').hidden=!R.length;
+    host.querySelector('#wbList').innerHTML=R.length?`<div class="cm-wrap"><table class="cm-tbl"><thead><tr><th><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''} aria-label="เลือกทั้งหมด"></th><th>เลขที่ใบงาน</th><th>เครื่อง</th><th>วันที่</th><th>สถานะ</th>${cm?'<th>รูปก่อน / หลังซ่อม</th>':''}<th></th></tr></thead><tbody>${R.map(([d,i])=>`<tr><td><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="เลือก ${escAttr(d.woNo)}"></td><td><b>${esc(d.woNo)}</b></td><td>${esc(d.equipmentNo)}</td><td>${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</td><td>${stPill(d.status)}</td>${cm?`<td>${['before','after'].map(k=>`<span class="wb-pc"><label class="btn btn-soft wb-ph"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${d.photos[k]?'✓ ':''}${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}</span></label>${d.photos[k]?`<button type="button" class="wb-th" data-view="${i}:${k}" aria-label="ดูรูป${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}"><img src="${d.photos[k]}" alt=""></button><button type="button" class="btn btn-soft wb-x" data-del="${i}:${k}" aria-label="ลบรูป">×</button>`:''}</span>`).join('')}</td>`:''}<td><button type="button" class="btn btn-soft" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'ซ่อนข้อมูล':'กรอก / แก้ข้อมูล'}</button></td></tr>${d.ed?wbEditor(d,i):''}`).join('')}</tbody></table></div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
+    const c=host.querySelector('#wbChk'),miss=cm?R.filter(([d])=>d.on!==false&&(!d.photos.before||!d.photos.after)):[];
+    c.hidden=!WB.view;
+    c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>แนบ Excel ${WB.view}</span></button>${R.length?` <b>${R.length} ใบ</b>`:''}${cm&&R.length?` · รูปครบ ${R.length-miss.length}/${R.length}${miss.length>1?' · <button type="button" class="btn btn-soft" id="wbMiss">เรียงใบที่ขาดรูปไว้บน</button>':miss.length?'':' ✓'} <label class="btn btn-soft" style="cursor:pointer">แนบรูปหลายรูป<input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
+  };
+  WB.paint=paint;
+  const addFiles=async fs=>{
+    let n=0,other=0;
+    for(const f of fs){let L=[];try{L=await wbReadFile(f);}catch(x){toast('อ่านไฟล์ไม่ได้: '+f.name,false);continue;}
+      L.forEach(d=>{if(d.type!==WB.view){other++;return;}if(!WB.list.some(x=>x.woNo===d.woNo)){WB.list.push(d);n++;}});}
+    WB.list.sort((a,b)=>a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();
+    if(!n)toast(other?`ไฟล์นี้เป็นใบ ${WB.view==='PM'?'CM':'PM'} — เลือกแท็บให้ตรง`:'ไม่พบใบงานในไฟล์ (ต้องเป็น Report Work Order จาก CMMS)',false);
+  };
+  const pop=()=>{const p=cmModal({title:'แนบ Excel '+WB.view,body:`<label class="btn btn-primary wb-pick"><input type="file" accept=".xls,.xlsx" multiple hidden>${cmI('doc')}<span>เลือกไฟล์ Excel (${WB.view})</span></label>`});
+    p.body.querySelector('input').onchange=async e=>{const fs=[...e.target.files];p.close();await addFiles(fs);};};
+  const sgOf=()=>{const sig={};host.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g;sig[g]={img:pads[g].toData()};});return {sig,today:woToday(),useWoDate:true,fill:true};};
+  const sel=()=>rows().map(([d])=>d).filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:0}));
+  host.addEventListener('change',async e=>{
     const t=e.target;
-    if(t.id==='wbF'){const out=[];for(const f of t.files){try{out.push(...await wbReadFile(f));}catch(x){toast('อ่านไฟล์ไม่ได้: '+f.name,false);}}t.value='';
-      if(!out.length){toast('ไม่พบใบงานในไฟล์ (ต้องเป็น Report Work Order จาก CMMS)',false);return;}
-      out.forEach(d=>{if(!WB.list.some(x=>x.woNo===d.woNo))WB.list.push(d);});WB.list.sort((a,b)=>a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();return;}
-    if(t.id==='wbAll'){WB.list.forEach(d=>{d.on=t.checked;});paint();return;}
+    if(t.id==='wbAll'){rows().forEach(([d])=>{d.on=t.checked;});paint();return;}
     if(t.dataset.on!=null){WB.list[+t.dataset.on].on=t.checked;return;}
     if(t.dataset.ed){const [i,k]=t.dataset.ed.split(':'),d=WB.list[+i];if(k==='used')d.used=wbUsedParse(t.value);else if(k==='actualStart'||k==='actualFinish')d[k]=wbUnloc(t.value);else d[k]=t.value.trim();if(k==='actualFinish'||k==='actualStart'||k==='status')paint();return;}
     if(t.id==='wbBulk'){
@@ -6704,26 +6714,26 @@ function wbOpen(){
         if(d&&k){const u=await wbPhoto(f);if(u){d.photos[k]=u;byName++;}}else rest.push(f);
       }
       for(const f of rest){const d=cms.find(x=>!x.photos.before||!x.photos.after);if(!d)break;const u=await wbPhoto(f);if(u){d.photos[d.photos.before?'after':'before']=u;byOrder++;}}
-      paint();toast(`แนบรูปแล้ว ${byName+byOrder} รูป (ตามชื่อไฟล์ ${byName} · ตามลำดับ ${byOrder})`+(rest.length>byOrder?` · เกิน ${rest.length-byOrder} รูป`:''),true);return;}
+      paint();toast(`แนบรูปแล้ว ${byName+byOrder} รูป`+(rest.length>byOrder?` · เกิน ${rest.length-byOrder} รูป`:''),true);return;}
     if(t.dataset.ph){const [i,k]=t.dataset.ph.split(':');const u=await wbPhoto(t.files[0]);t.value='';if(u){WB.list[+i].photos[k]=u;paint();}else toast('แนบรูปไม่ได้ — ใช้ไฟล์รูป JPG/PNG',false);return;}
     if(t.type==='file'&&t.closest('.wo-sig')){const g=t.closest('.wo-sig'),f=t.files[0];t.value='';if(f&&!(await pads[g.dataset.g].fromFile(f)))toast('แนบรูปไม่ได้ — ใช้ไฟล์รูปไม่เกิน 8 MB',false);}
   });
-  m.body.addEventListener('click',async e=>{
+  host.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.dataset.view){const [i,k]=t.dataset.view.split(':'),p=WB.list[+i].photos;openImageViewer([{label:'ก่อนซ่อม',src:p.before},{label:'หลังซ่อม',src:p.after}].filter(x=>x.src));return;}
+    if(t.dataset.t){WB.view=t.dataset.t;paint();if(!rows().length)pop();return;}
+    if(t.id==='wbAdd'){pop();return;}
+    if(t.dataset.view){const p=WB.list[+t.dataset.view.split(':')[0]].photos;openImageViewer([{label:'ก่อนซ่อม',src:p.before},{label:'หลังซ่อม',src:p.after}].filter(x=>x.src));return;}
     if(t.dataset.del){const [i,k]=t.dataset.del.split(':');WB.list[+i].photos[k]='';paint();return;}
     if(t.id==='wbMiss'){const x=d=>d.type==='CM'&&(!d.photos.before||!d.photos.after)?0:1;WB.list.sort((a,b)=>x(a)-x(b)||a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();return;}
-    if(t.id==='wbCm'){WB.list.forEach(d=>{d.on=d.type==='CM';});paint();return;}
     if(t.dataset.edit!=null){const d=WB.list[+t.dataset.edit];d.ed=!d.ed;paint();return;}
+    if(t.id==='wbPrint'||t.id==='wbSave'){
+      const L=sel();if(!L.length){toast('เลือกใบงานก่อน',false);return;}
+      if(t.id==='wbPrint'){wbPrint(L,sgOf());return;}
+      t.disabled=true;try{const done=await wbSaveRecs(L,sgOf())||[];if(done.length){WB.list=WB.list.filter(d=>!done.includes(d.woNo));paint();}}catch(x){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง',false);}t.disabled=false;return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
   });
-  m.foot.addEventListener('click',async e=>{
-    const b=e.target.closest('button');if(!b)return;const L=sel();if(!L.length){toast('เลือกใบงานก่อน',false);return;}
-    if(b.id==='wbPrint'){const sg=sgOf();wbPrint(L,sg);}
-    else if(b.id==='wbPng'){b.disabled=true;try{const sg=sgOf();for(const d of L){const n=d.type==='CM'?2:1;for(let p=0;p<n;p++){const bl=await wbPng(d,sg,p);if(!bl)continue;const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=d.woNo+(n>1?'_p'+(p+1):'')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}}await wbSaveRecs(L,sg);}catch(x){toast('สร้างรูปไม่สำเร็จ ลองใช้พิมพ์/PDF แทน',false);}b.disabled=false;}
-  });
-  WB.paint=paint;window.__wb=WB;return m;
+  paint();window.__wb=WB;return m0||host;
 }
 function isBuildPanel(host){
   IS.host=host;
@@ -6782,7 +6792,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 85 · 1 Dec 2026';
+const APP_BUILD='Phase 89 · 1 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
