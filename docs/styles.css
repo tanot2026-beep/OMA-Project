@@ -1493,3 +1493,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .wb-tabs{display:flex;gap:8px;margin-bottom:12px}.wb-tabs button{flex:1;min-height:46px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--surface,#fff);color:inherit;font-weight:700;font-size:16px;cursor:pointer}.wb-tabs button.on{background:var(--brand,#c8102e);border-color:var(--brand,#c8102e);color:#fff}
 .wb-chk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:13px}.wb-go{margin-top:14px}.wb-act{display:flex;gap:10px;margin-top:14px}.wb-act .btn{flex:1;min-height:48px;justify-content:center;font-size:15px}.wb-pick{min-height:56px;width:100%;justify-content:center;cursor:pointer}
 .wb-chk[hidden],.wb-go[hidden]{display:none!important}
+#wbCard .btn,#wbCard .wb-tabs button{min-height:44px}
+#wbCard .cm-tbl td{vertical-align:middle}#wbCard .cm-tbl td:last-child{text-align:right}
+.wb-pc{gap:8px}.wb-pc+.wb-pc{margin-left:0}.wb-x{min-width:44px;padding:0 10px}.wb-th img{width:40px;height:40px}
+.wb-chk b{font-variant-numeric:tabular-nums}.wb-chk .btn{padding:0 14px}
+@media(max-width:560px){.wb-chk{gap:6px}.wb-p{grid-template-columns:minmax(0,1fr)}}
+/* รายการใบงานแบบการ์ด (อ่านง่ายบนมือถือ) */
+.wb-rows{display:grid;gap:8px}.wb-all{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;font-weight:600}
+.wb-rows input[type=checkbox],.wb-all input{width:20px;height:20px;accent-color:var(--accent,#c8102e);flex:none}
+.wb-row{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;background:var(--surface,#fff)}
+.wb-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.wb-h .wb-e{margin-left:auto}.wb-h b{font-size:15px}.wb-m{color:var(--ink-soft,#666);font-size:13px}
+.wb-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.wb-s{display:flex;align-items:center;gap:10px;min-width:0}
+#wbCard .wb-s .wb-ph{flex:1;margin:0;justify-content:center}.wb-ph.ok{border-color:var(--ok,#2e7d32)}.wb-ph.ok::before{content:'✓ ';margin-right:4px;color:var(--ok,#2e7d32)}
+.wb-tw{position:relative;flex:none;line-height:0}#wbCard .wb-th img,.wb-th img{width:44px;height:44px;border-radius:7px}
+#wbCard .wb-x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.wb-ed{margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:6px}
+@media(max-width:560px){.wb-p{grid-template-columns:minmax(0,1fr)}}

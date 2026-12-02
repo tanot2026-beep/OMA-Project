@@ -3135,6 +3135,7 @@ Object.assign(I18N_TH,{'Inspection values':'ค่าที่ตรวจ','Ins
 Object.assign(I18N_TH,{'Summary report (Word)':'รายงานสรุป (Word)','Heading of the summary letter':'หัวเรื่องจดหมายสรุป','Contract paragraph':'ข้อความสัญญาจ้าง','Closed':'ปิดระบบ','First photo page':'หน้าแรกของรูป','records':'รายการ','Stations per page in the photo report':'จำนวนสถานีต่อหน้าในรายงานรูป','Plan = stations in Master, Actual = stations with a record in the period. Fill "Closed" and the first photo page of each system. The Page column of the station tables is counted from that page.':'Plan = สถานีใน Master, Actual = สถานีที่มี Record ในช่วงเวลา กรอก "ปิดระบบ" และหน้าแรกของรูปแต่ละระบบ คอลัมน์ "หน้า" ในตารางจะนับต่อจากหน้านั้น','Simplified Add Record for this project (only what the report needs)':'Add Record แบบย่อสำหรับโครงการนี้ (แสดงเฉพาะที่ใช้ทำรายงาน)','Last value':'ค่าล่าสุด','Reading field name (required in Add Record; leave empty for none)':'ชื่อช่องค่าที่วัดได้ของโครงการนี้ (จะแสดงเป็นช่องบังคับกรอกในหน้า Add Record; เว้นว่างถ้าไม่ใช้)','Reading':'ค่าที่วัดได้','Reading (optional, printed in the station report, e.g. water level)':'ค่าที่วัดได้ (ไม่บังคับ พิมพ์ในรายงานรายสถานี เช่น ระดับน้ำ)','Report layout for this project':'รูปแบบรายงานของโครงการนี้','DOC (set layout…)':'DOC (ตั้งรูปแบบรายงาน…)','Report layout saved':'บันทึกรูปแบบรายงานแล้ว','Only admin or manager can set the report layout':'เฉพาะ admin หรือ manager ที่ตั้งรูปแบบรายงานได้','Report layout is not set for this project. Ask an admin or manager to set it':'โครงการนี้ยังไม่ได้ตั้งรูปแบบรายงาน กรุณาให้ admin หรือ manager ตั้งค่า','These projects use different report layouts. Filter to one project first':'โครงการเหล่านี้ใช้รูปแบบรายงานต่างกัน กรุณากรองเหลือโครงการเดียวก่อน','Layout is set per project. Only admin or manager can change it.':'รูปแบบถูกล็อกตามโครงการ ทุกคนใช้รูปแบบนี้ต่อไป เฉพาะ admin หรือ manager เปลี่ยนได้','Put {reading} where the value goes, e.g. "… ค่าระดับน้ำ {reading} ม.รทก." Without it, the value is added at the end.':'ใส่ {reading} ในข้อความมาตรฐานตรงตำแหน่งที่จะแสดงค่าที่วัดได้ เช่น "… ค่าระดับน้ำ {reading} ม.รทก." ถ้าไม่ใส่ จะต่อท้ายข้อความ'});
 Object.assign(I18N_TH,{'Needs attention':'ต้องจัดการ','Pending review':'รอตรวจสอบ','Overdue projects':'โปรเจกต์เลยกำหนด','Due within 14 days':'ใกล้กำหนดใน 14 วัน','Open assignments':'งานมอบหมายที่ค้าง','My open assignments':'งานของฉันที่ค้าง','✓ Nothing needs attention':'✓ ไม่มีรายการที่ต้องจัดการ','Last 7 days':'7 วันที่ผ่านมา','Last 14 days':'14 วันที่ผ่านมา','Last 30 days':'30 วันที่ผ่านมา','Last 60 days':'60 วันที่ผ่านมา','Completion':'ความสำเร็จ','Period:':'ช่วงเวลา:','Show:':'แสดง:','Set due dates':'ตั้งวันครบกำหนด','No due dates set yet. Set a target due date for each project to see the timeline and overdue alerts.':'ยังไม่ได้ตั้งวันครบกำหนด ตั้งวันครบกำหนดให้แต่ละโปรเจกต์เพื่อดู Timeline และแจ้งเตือนเลยกำหนด'});
 Object.assign(I18N_TH,{'ADMIN':'ผู้ดูแลระบบ','MANAGER':'ผู้จัดการ','OBSERVER':'ผู้สังเกตการณ์','LEADER':'หัวหน้า','INSPECTOR':'ผู้ตรวจ','AMR ASIA CO., LTD.':'AMR ASIA CO., LTD.'});
+(function(){const T={"PM / CM work orders": "ใบงาน PM / CM", "Signature pad": "ช่องลายเซ็น", "Operator signature": "ลายเซ็นผู้ปฏิบัติงาน", "Supervisor signature": "ลายเซ็นหัวหน้างาน", "Customer signature": "ลายเซ็นลูกค้า / ผู้แจ้ง", "Clear": "ล้าง", "Attach photo": "แนบรูป", "Use saved": "ใช้ที่จำไว้", "SAVE": "บันทึก", "Select all": "เลือกทั้งหมด", "Select": "เลือก", "Date": "วันที่", "Before / after photos": "รูปก่อน / หลังซ่อม", "Before": "ก่อนซ่อม", "After": "หลังซ่อม", "View photo": "ดูรูป", "Remove photo": "ลบรูป", "Hide details": "ซ่อนข้อมูล", "Edit details": "กรอก / แก้ข้อมูล", "Attach Excel": "แนบ Excel", "Attach Excel PM": "แนบ Excel PM", "Attach Excel CM": "แนบ Excel CM", "work orders": "ใบงาน", "Photos complete": "รูปครบ", "Missing photos first": "เรียงใบที่ขาดรูปไว้บน", "Attach photos": "แนบรูปหลายรูป", "Choose Excel file": "เลือกไฟล์ Excel", "Could not read this file": "อ่านไฟล์ไม่ได้", "This file is for the other tab (PM / CM)": "ไฟล์นี้เป็นใบอีกประเภท (PM / CM) เลือกแท็บให้ตรง", "No work orders found. Use a Work Order report from CMMS": "ไม่พบใบงานในไฟล์ (ต้องเป็น Report Work Order จาก CMMS)", "Photos attached": "แนบรูปแล้ว", "No photos attached": "ไม่ได้แนบรูป", "Could not attach this photo. Use a JPG or PNG": "แนบรูปไม่ได้ ใช้ไฟล์ JPG หรือ PNG", "Could not attach this photo. Use an image under 8 MB": "แนบรูปไม่ได้ ใช้ไฟล์รูปไม่เกิน 8 MB", "Select a work order first": "เลือกใบงานก่อน", "Could not save. Please try again": "บันทึกไม่สำเร็จ ลองอีกครั้ง", "Actual start": "เริ่มปฏิบัติงานจริง", "Actual finish": "ปฏิบัติงานเสร็จสิ้น", "Repair done": "การแก้ไข", "Spare parts (one per line: code | name | unit | S/N | qty | note)": "อะไหล่ที่ใช้ (1 บรรทัด/ชิ้น: รหัส | ชื่อ | หน่วย | S/N | จำนวน | หมายเหตุ)", "Remarks": "หมายเหตุ", "Please note": "โปรดสังเกต", "Saved": "บันทึกแล้ว", "Already in the system": "มีในระบบแล้ว", "Not saved (machine not in Master, or failed)": "บันทึกไม่ได้ (ไม่พบเครื่องใน Master หรือส่งไม่สำเร็จ)"};for(const k in T)if(I18N_TH[k]===undefined)I18N_TH[k]=T[k];})();
 function i18nLookup(t){let r=I18N_TH[t];if(r!==undefined)return r;for(const[re,fn]of I18N_RE){const m=t.match(re);if(m)return fn(m);}return undefined;}
 // ไม่แปลข้อมูลของผู้ใช้ (เซลล์ในตารางข้อมูล / การ์ดรายการ) กันข้อมูลที่บังเอิญตรงกับคำในพจนานุกรมถูกเปลี่ยน; ปุ่มและหัวตารางยังแปลตามปกติ
 function i18nSkip(n){const p=n.parentElement;if(!p)return false;if(p.closest('button,a,th,label,.pill'))return false;return !!p.closest('tbody td,.rrow');}
@@ -6575,12 +6576,12 @@ const wbUsedTxt=d=>(d.used||[]).map(r=>(r||[]).join(' | ')).join('\n');
 const wbUsedParse=t=>String(t||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.some(x=>x));
 function wbEditor(d,i){
   const ta=(k,l,v,rw)=>`<label class="cmm-fld"><span>${l}</span><textarea class="tin" rows="${rw||2}" data-ed="${i}:${k}">${esc(v||'')}</textarea></label>`;
-  return `<tr class="wb-ed"><td colspan="7"><div class="wb-edg">
-<label class="cmm-fld"><span>สถานะ</span><input class="tin" data-ed="${i}:status" value="${escAttr(d.status)}" list="wbStL"></label>
-<label class="cmm-fld"><span>เริ่มปฏิบัติงานจริง</span><input class="tin" type="datetime-local" data-ed="${i}:actualStart" value="${escAttr(wbLoc(d.actualStart))}"></label>
-<label class="cmm-fld"><span>ปฏิบัติงานเสร็จสิ้น</span><input class="tin" type="datetime-local" data-ed="${i}:actualFinish" value="${escAttr(wbLoc(d.actualFinish))}"></label>
-${ta('cause','สาเหตุ',d.cause)}${ta('fix','การแก้ไข',d.fix)}${ta('activity','Activity Description (รายละเอียดการแก้ไขงาน)',d.activity,3)}
-${ta('used','อะไหล่ที่ใช้ (1 บรรทัด/ชิ้น: รหัส | ชื่อ | หน่วย | S/N | จำนวน | หมายเหตุ)',wbUsedTxt(d),3)}${ta('remark',d.type==='PM'?'หมายเหตุ':'โปรดสังเกต',d.remark)}</div></td></tr>`;
+  return `<div class="wb-ed"><div class="wb-edg">
+<label class="cmm-fld"><span>Status</span><input class="tin" data-ed="${i}:status" value="${escAttr(d.status)}" list="wbStL"></label>
+<label class="cmm-fld"><span>Actual start</span><input class="tin" type="datetime-local" data-ed="${i}:actualStart" value="${escAttr(wbLoc(d.actualStart))}"></label>
+<label class="cmm-fld"><span>Actual finish</span><input class="tin" type="datetime-local" data-ed="${i}:actualFinish" value="${escAttr(wbLoc(d.actualFinish))}"></label>
+${ta('cause','Cause',d.cause)}${ta('fix','Repair done',d.fix)}${ta('activity','Activity description',d.activity,3)}
+${ta('used','Spare parts (one per line: code | name | unit | S/N | qty | note)',wbUsedTxt(d),3)}${ta('remark',d.type==='PM'?'Remarks':'Please note',d.remark)}</div></div>`;
 }
 function wbSplitDT(s){const m=String(s||'').match(/^(\S+)(?:\s+(\S+))?/);return [m?m[1]:'',m&&m[2]?m[2]:''];}
 function wbSheetHtml(d,sg){
@@ -6668,15 +6669,15 @@ async function wbSaveRecs(L,sg){
     if(r&&r.ok){ok++;done.push(wo);}else bad.push(wo);
   }
   if(ok){try{await loadRecords();updateStats();}catch(e){}}
-  toast((ok?`บันทึกเป็นรายการแล้ว ${ok} ใบ`:'')+(dup?` · มีในระบบแล้ว ${dup} ใบ`:'')+(bad.length?` · บันทึกไม่ได้ (ไม่พบเครื่องใน Master หรือส่งไม่สำเร็จ): ${bad.join(', ')}`:''),!bad.length);
+  toast([ok?_tx('Saved')+': '+ok:'',dup?_tx('Already in the system')+': '+dup:'',bad.length?_tx('Not saved (machine not in Master, or failed)')+': '+bad.join(', '):''].filter(Boolean).join(' · '),!bad.length);
   return done;
 }
 function wbOpen(host,type){
-  let m0=null;if(!host){m0=cmModal({title:'ใบงาน PM / CM',wide:true,body:''});host=m0.body;}
+  let m0=null;if(!host){m0=cmModal({title:'PM / CM work orders',wide:true,body:''});host=m0.body;}
   const WB={list:[],view:type||(m0?'PM':'')},pads={},mine=woMine();
   host.innerHTML=`<div class="wb-tabs" role="tablist"><button type="button" role="tab" data-t="PM">PM</button><button type="button" role="tab" data-t="CM">CM</button></div>
 <div id="wbChk" class="wb-chk" hidden></div><div id="wbList"></div>
-<div class="wb-go" hidden><div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[1]} <small>${g[2]}</small></div><canvas width="480" height="160" aria-label="ช่องลายเซ็น ${g[1]}"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">ล้าง</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>แนบรูป</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">ใช้ที่จำไว้</button>':''}<input type="file" accept="image/*" hidden></div></div>`).join('')}</div>
+<div class="wb-go" hidden><div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[2]==='Operator'?'Operator signature':g[2]==='Supervisor'?'Supervisor signature':'Customer signature'}</div><canvas width="480" height="160" aria-label="Signature pad"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">Clear</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>Attach photo</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">Use saved</button>':''}<input type="file" accept="image/*" hidden></div></div>`).join('')}</div>
 <div class="wb-act"><button type="button" class="btn btn-soft" id="wbPrint">PDF</button><button type="button" class="btn btn-primary" id="wbSave">SAVE</button></div></div>`;
   WO_SIGS.forEach(g=>{pads[g[0]]=woPad(host.querySelector(`.wo-sig[data-g="${g[0]}"] canvas`));});
   const rows=()=>WB.list.map((d,i)=>[d,i]).filter(([d])=>d.type===WB.view);
@@ -6684,20 +6685,20 @@ function wbOpen(host,type){
     const R=rows(),cm=WB.view==='CM';
     host.querySelectorAll('.wb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===WB.view));
     host.querySelector('.wb-go').hidden=!R.length;
-    host.querySelector('#wbList').innerHTML=R.length?`<div class="cm-wrap"><table class="cm-tbl"><thead><tr><th><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''} aria-label="เลือกทั้งหมด"></th><th>เลขที่ใบงาน</th><th>เครื่อง</th><th>วันที่</th><th>สถานะ</th>${cm?'<th>รูปก่อน / หลังซ่อม</th>':''}<th></th></tr></thead><tbody>${R.map(([d,i])=>`<tr><td><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="เลือก ${escAttr(d.woNo)}"></td><td><b>${esc(d.woNo)}</b></td><td>${esc(d.equipmentNo)}</td><td>${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</td><td>${stPill(d.status)}</td>${cm?`<td>${['before','after'].map(k=>`<span class="wb-pc"><label class="btn btn-soft wb-ph"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${d.photos[k]?'✓ ':''}${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}</span></label>${d.photos[k]?`<button type="button" class="wb-th" data-view="${i}:${k}" aria-label="ดูรูป${k==='before'?'ก่อนซ่อม':'หลังซ่อม'}"><img src="${d.photos[k]}" alt=""></button><button type="button" class="btn btn-soft wb-x" data-del="${i}:${k}" aria-label="ลบรูป">×</button>`:''}</span>`).join('')}</td>`:''}<td><button type="button" class="btn btn-soft" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'ซ่อนข้อมูล':'กรอก / แก้ข้อมูล'}</button></td></tr>${d.ed?wbEditor(d,i):''}`).join('')}</tbody></table></div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
+    host.querySelector('#wbList').innerHTML=R.length?`<div class="wb-rows"><label class="wb-all"><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''}><span>Select all</span></label>${R.map(([d,i])=>`<div class="wb-row"><div class="wb-h"><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="Select"><b>${esc(d.woNo)}</b><span class="wb-m">${esc(d.equipmentNo)} · ${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</span>${stPill(d.status)}<button type="button" class="btn btn-soft wb-e" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'Hide details':'Edit'}</button></div>${cm?`<div class="wb-p">${['before','after'].map(k=>`<div class="wb-s"><label class="btn btn-soft wb-ph${d.photos[k]?' ok':''}"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${k==='before'?'Before':'After'}</span></label>${d.photos[k]?`<span class="wb-tw"><button type="button" class="wb-th" data-view="${i}:${k}" aria-label="View photo"><img src="${d.photos[k]}" alt=""></button><button type="button" class="wb-x" data-del="${i}:${k}" aria-label="Remove photo">×</button></span>`:''}</div>`).join('')}</div>`:''}${d.ed?wbEditor(d,i):''}</div>`).join('')}</div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
     const c=host.querySelector('#wbChk'),miss=cm?R.filter(([d])=>d.on!==false&&(!d.photos.before||!d.photos.after)):[];
     c.hidden=!WB.view;
-    c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>แนบ Excel ${WB.view}</span></button>${R.length?` <b>${R.length} ใบ</b>`:''}${cm&&R.length?` · รูปครบ ${R.length-miss.length}/${R.length}${miss.length>1?' · <button type="button" class="btn btn-soft" id="wbMiss">เรียงใบที่ขาดรูปไว้บน</button>':miss.length?'':' ✓'} <label class="btn btn-soft" style="cursor:pointer">แนบรูปหลายรูป<input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
+    c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>Attach Excel</span></button>${R.length?` <b>${R.length}</b> <span>work orders</span>`:''}${cm&&R.length?` <span>Photos complete</span> <b>${R.length-miss.length}/${R.length}</b>${miss.length>1?' <button type="button" class="btn btn-soft" id="wbMiss">Missing photos first</button>':''} <label class="btn btn-soft" style="cursor:pointer"><span>Attach photos</span><input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
   };
   WB.paint=paint;
   const addFiles=async fs=>{
     let n=0,other=0;
-    for(const f of fs){let L=[];try{L=await wbReadFile(f);}catch(x){toast('อ่านไฟล์ไม่ได้: '+f.name,false);continue;}
+    for(const f of fs){let L=[];try{L=await wbReadFile(f);}catch(x){toast('Could not read this file',false);continue;}
       L.forEach(d=>{if(d.type!==WB.view){other++;return;}if(!WB.list.some(x=>x.woNo===d.woNo)){WB.list.push(d);n++;}});}
     WB.list.sort((a,b)=>a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();
-    if(!n)toast(other?`ไฟล์นี้เป็นใบ ${WB.view==='PM'?'CM':'PM'} — เลือกแท็บให้ตรง`:'ไม่พบใบงานในไฟล์ (ต้องเป็น Report Work Order จาก CMMS)',false);
+    if(!n)toast(other?'This file is for the other tab (PM / CM)':'No work orders found. Use a Work Order report from CMMS',false);
   };
-  const pop=()=>{const p=cmModal({title:'แนบ Excel '+WB.view,body:`<label class="btn btn-primary wb-pick"><input type="file" accept=".xls,.xlsx" multiple hidden>${cmI('doc')}<span>เลือกไฟล์ Excel (${WB.view})</span></label>`});
+  const pop=()=>{const p=cmModal({title:'Attach Excel '+WB.view,body:`<label class="btn btn-primary wb-pick"><input type="file" accept=".xls,.xlsx" multiple hidden>${cmI('doc')}<span>Choose Excel file</span></label>`});
     p.body.querySelector('input').onchange=async e=>{const fs=[...e.target.files];p.close();await addFiles(fs);};};
   const sgOf=()=>{const sig={};host.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g;sig[g]={img:pads[g].toData()};});return {sig,today:woToday(),useWoDate:true,fill:true};};
   const sel=()=>rows().map(([d])=>d).filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:0}));
@@ -6714,22 +6715,22 @@ function wbOpen(host,type){
         if(d&&k){const u=await wbPhoto(f);if(u){d.photos[k]=u;byName++;}}else rest.push(f);
       }
       for(const f of rest){const d=cms.find(x=>!x.photos.before||!x.photos.after);if(!d)break;const u=await wbPhoto(f);if(u){d.photos[d.photos.before?'after':'before']=u;byOrder++;}}
-      paint();toast(`แนบรูปแล้ว ${byName+byOrder} รูป`+(rest.length>byOrder?` · เกิน ${rest.length-byOrder} รูป`:''),true);return;}
-    if(t.dataset.ph){const [i,k]=t.dataset.ph.split(':');const u=await wbPhoto(t.files[0]);t.value='';if(u){WB.list[+i].photos[k]=u;paint();}else toast('แนบรูปไม่ได้ — ใช้ไฟล์รูป JPG/PNG',false);return;}
-    if(t.type==='file'&&t.closest('.wo-sig')){const g=t.closest('.wo-sig'),f=t.files[0];t.value='';if(f&&!(await pads[g.dataset.g].fromFile(f)))toast('แนบรูปไม่ได้ — ใช้ไฟล์รูปไม่เกิน 8 MB',false);}
+      paint();toast(byName+byOrder?'Photos attached':'No photos attached',!!(byName+byOrder));return;}
+    if(t.dataset.ph){const [i,k]=t.dataset.ph.split(':');const u=await wbPhoto(t.files[0]);t.value='';if(u){WB.list[+i].photos[k]=u;paint();}else toast('Could not attach this photo. Use a JPG or PNG',false);return;}
+    if(t.type==='file'&&t.closest('.wo-sig')){const g=t.closest('.wo-sig'),f=t.files[0];t.value='';if(f&&!(await pads[g.dataset.g].fromFile(f)))toast('Could not attach this photo. Use an image under 8 MB',false);}
   });
   host.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('button');if(!t)return;
     if(t.dataset.t){WB.view=t.dataset.t;paint();if(!rows().length)pop();return;}
     if(t.id==='wbAdd'){pop();return;}
-    if(t.dataset.view){const p=WB.list[+t.dataset.view.split(':')[0]].photos;openImageViewer([{label:'ก่อนซ่อม',src:p.before},{label:'หลังซ่อม',src:p.after}].filter(x=>x.src));return;}
+    if(t.dataset.view){const p=WB.list[+t.dataset.view.split(':')[0]].photos;openImageViewer([{label:'Before',src:p.before},{label:'After',src:p.after}].filter(x=>x.src));return;}
     if(t.dataset.del){const [i,k]=t.dataset.del.split(':');WB.list[+i].photos[k]='';paint();return;}
     if(t.id==='wbMiss'){const x=d=>d.type==='CM'&&(!d.photos.before||!d.photos.after)?0:1;WB.list.sort((a,b)=>x(a)-x(b)||a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();return;}
     if(t.dataset.edit!=null){const d=WB.list[+t.dataset.edit];d.ed=!d.ed;paint();return;}
     if(t.id==='wbPrint'||t.id==='wbSave'){
-      const L=sel();if(!L.length){toast('เลือกใบงานก่อน',false);return;}
+      const L=sel();if(!L.length){toast('Select a work order first',false);return;}
       if(t.id==='wbPrint'){wbPrint(L,sgOf());return;}
-      t.disabled=true;try{const done=await wbSaveRecs(L,sgOf())||[];if(done.length){WB.list=WB.list.filter(d=>!done.includes(d.woNo));paint();}}catch(x){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง',false);}t.disabled=false;return;}
+      t.disabled=true;try{const done=await wbSaveRecs(L,sgOf())||[];if(done.length){WB.list=WB.list.filter(d=>!done.includes(d.woNo));paint();}}catch(x){toast('Could not save. Please try again',false);}t.disabled=false;return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
   });
@@ -6792,7 +6793,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 89 · 1 Dec 2026';
+const APP_BUILD='Phase 90 · 2 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
