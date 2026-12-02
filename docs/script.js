@@ -2606,7 +2606,7 @@ async function initAuth(){
     const v=await api(ACT.verifyToken,{});
     if(v&&v.ok){
 
-      if(v.user){ saveSession(AUTH.token,v.user); paintUser(); }
+      if(v.user){ saveSession(AUTH.token,Object.assign({},AUTH.user,v.user)); paintUser(); }
       await afterLogin();
     }else doLogout();
   }else showGate();
@@ -3136,6 +3136,8 @@ Object.assign(I18N_TH,{'Summary report (Word)':'รายงานสรุป (
 Object.assign(I18N_TH,{'Needs attention':'ต้องจัดการ','Pending review':'รอตรวจสอบ','Overdue projects':'โปรเจกต์เลยกำหนด','Due within 14 days':'ใกล้กำหนดใน 14 วัน','Open assignments':'งานมอบหมายที่ค้าง','My open assignments':'งานของฉันที่ค้าง','✓ Nothing needs attention':'✓ ไม่มีรายการที่ต้องจัดการ','Last 7 days':'7 วันที่ผ่านมา','Last 14 days':'14 วันที่ผ่านมา','Last 30 days':'30 วันที่ผ่านมา','Last 60 days':'60 วันที่ผ่านมา','Completion':'ความสำเร็จ','Period:':'ช่วงเวลา:','Show:':'แสดง:','Set due dates':'ตั้งวันครบกำหนด','No due dates set yet. Set a target due date for each project to see the timeline and overdue alerts.':'ยังไม่ได้ตั้งวันครบกำหนด ตั้งวันครบกำหนดให้แต่ละโปรเจกต์เพื่อดู Timeline และแจ้งเตือนเลยกำหนด'});
 Object.assign(I18N_TH,{'ADMIN':'ผู้ดูแลระบบ','MANAGER':'ผู้จัดการ','OBSERVER':'ผู้สังเกตการณ์','LEADER':'หัวหน้า','INSPECTOR':'ผู้ตรวจ','AMR ASIA CO., LTD.':'AMR ASIA CO., LTD.'});
 (function(){const T={"PM / CM work orders": "ใบงาน PM / CM", "Signature pad": "ช่องลายเซ็น", "Operator signature": "ลายเซ็นผู้ปฏิบัติงาน", "Supervisor signature": "ลายเซ็นหัวหน้างาน", "Customer signature": "ลายเซ็นลูกค้า / ผู้แจ้ง", "Clear": "ล้าง", "Attach photo": "แนบรูป", "Use saved": "ใช้ที่จำไว้", "SAVE": "บันทึก", "Select all": "เลือกทั้งหมด", "Select": "เลือก", "Date": "วันที่", "Before / after photos": "รูปก่อน / หลังซ่อม", "Before": "ก่อนซ่อม", "After": "หลังซ่อม", "View photo": "ดูรูป", "Remove photo": "ลบรูป", "Hide details": "ซ่อนข้อมูล", "Edit details": "กรอก / แก้ข้อมูล", "Attach Excel": "แนบ Excel", "Attach Excel PM": "แนบ Excel PM", "Attach Excel CM": "แนบ Excel CM", "work orders": "ใบงาน", "Photos complete": "รูปครบ", "Missing photos first": "เรียงใบที่ขาดรูปไว้บน", "Attach photos": "แนบรูปหลายรูป", "Choose Excel file": "เลือกไฟล์ Excel", "Could not read this file": "อ่านไฟล์ไม่ได้", "This file is for the other tab (PM / CM)": "ไฟล์นี้เป็นใบอีกประเภท (PM / CM) เลือกแท็บให้ตรง", "No work orders found. Use a Work Order report from CMMS": "ไม่พบใบงานในไฟล์ (ต้องเป็น Report Work Order จาก CMMS)", "Photos attached": "แนบรูปแล้ว", "No photos attached": "ไม่ได้แนบรูป", "Could not attach this photo. Use a JPG or PNG": "แนบรูปไม่ได้ ใช้ไฟล์ JPG หรือ PNG", "Could not attach this photo. Use an image under 8 MB": "แนบรูปไม่ได้ ใช้ไฟล์รูปไม่เกิน 8 MB", "Select a work order first": "เลือกใบงานก่อน", "Could not save. Please try again": "บันทึกไม่สำเร็จ ลองอีกครั้ง", "Actual start": "เริ่มปฏิบัติงานจริง", "Actual finish": "ปฏิบัติงานเสร็จสิ้น", "Repair done": "การแก้ไข", "Spare parts (one per line: code | name | unit | S/N | qty | note)": "อะไหล่ที่ใช้ (1 บรรทัด/ชิ้น: รหัส | ชื่อ | หน่วย | S/N | จำนวน | หมายเหตุ)", "Remarks": "หมายเหตุ", "Please note": "โปรดสังเกต", "Saved": "บันทึกแล้ว", "Already in the system": "มีในระบบแล้ว", "Not saved (machine not in Master, or failed)": "บันทึกไม่ได้ (ไม่พบเครื่องใน Master หรือส่งไม่สำเร็จ)"};for(const k in T)if(I18N_TH[k]===undefined)I18N_TH[k]=T[k];})();
+(function(){const T={"PDF file name": "ชื่อไฟล์ PDF", "Download PDF": "ดาวน์โหลด PDF", "Preparing PDF…": "กำลังสร้าง PDF…", "Downloaded": "ดาวน์โหลดแล้ว", "Could not create the PDF. Please try again": "สร้าง PDF ไม่สำเร็จ ลองอีกครั้ง", "Clear list": "ล้างรายการ", "Tap again to clear": "กดอีกครั้งเพื่อล้าง", "PDF per CM (ZIP)": "PDF แยกตามเลข CM (ZIP)"};for(const k in T)if(I18N_TH[k]===undefined)I18N_TH[k]=T[k];})();
+I18N_TH['PDF done']=I18N_TH['PDF done']||'โหลด PDF แล้ว';
 function i18nLookup(t){let r=I18N_TH[t];if(r!==undefined)return r;for(const[re,fn]of I18N_RE){const m=t.match(re);if(m)return fn(m);}return undefined;}
 // ไม่แปลข้อมูลของผู้ใช้ (เซลล์ในตารางข้อมูล / การ์ดรายการ) กันข้อมูลที่บังเอิญตรงกับคำในพจนานุกรมถูกเปลี่ยน; ปุ่มและหัวตารางยังแปลตามปกติ
 function i18nSkip(n){const p=n.parentElement;if(!p)return false;if(p.closest('button,a,th,label,.pill'))return false;return !!p.closest('tbody td,.rrow');}
@@ -4957,20 +4959,21 @@ function plZip(files){
   const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});
 }
-function plPdf(pages){ // pages:[{buf(JPEG),w,h}] หน้าละ 1 รูป เต็ม A4
+function plPdf(pages,title,full){ // pages:[{buf(JPEG),w,h}] หน้าละ 1 รูป เต็ม A4
   const enc=new TextEncoder(),ch=[],off=[];let len=0;
   const put=x=>{const u=typeof x==='string'?enc.encode(x):x;ch.push(u);len+=u.length;};
   const obj=(n,fn)=>{off[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n');};
   const N=pages.length;put('%PDF-1.4\n');
   obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));
   obj(2,()=>put('<</Type/Pages/Count '+N+'/Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
-  pages.forEach((p,i)=>{const b=3+i*3,k=Math.min(555/p.w,802/p.h),w=p.w*k,h=p.h*k,cs='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((595-w)/2).toFixed(2)+' '+((842-h)/2).toFixed(2)+' cm /I Do Q';
+  pages.forEach((p,i)=>{const b=3+i*3,k=full?Math.min(595/p.w,842/p.h):Math.min(555/p.w,802/p.h),w=p.w*k,h=p.h*k,cs='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((595-w)/2).toFixed(2)+' '+((842-h)/2).toFixed(2)+' cm /I Do Q';
     obj(b,()=>put('<</Type/Page/Parent 2 0 R/MediaBox [0 0 595 842]/Resources<</XObject<</I '+(b+1)+' 0 R>>>>/Contents '+(b+2)+' 0 R>>'));
     obj(b+1,()=>{put('<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.buf.byteLength+'>>\nstream\n');put(new Uint8Array(p.buf));put('\nendstream');});
     obj(b+2,()=>put('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream'));});
-  const xr=len,tot=3+N*3;put('xref\n0 '+tot+'\n0000000000 65535 f \n');
+  if(title)obj(3+N*3,()=>put('<</Title<FEFF'+[...String(title)].map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('')+'>>>'));
+  const xr=len,tot=3+N*3+(title?1:0);put('xref\n0 '+tot+'\n0000000000 65535 f \n');
   for(let n=1;n<tot;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
-  put('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  put('trailer\n<</Size '+tot+'/Root 1 0 R'+(title?'/Info '+(3+N*3)+' 0 R':'')+'>>\nstartxref\n'+xr+'\n%%EOF');
   return new Blob(ch,{type:'application/pdf'});
 }
 async function plJpg(c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));const o={buf:await b.arrayBuffer(),w:c.width,h:c.height};c.width=c.height=0;return o;}
@@ -6601,7 +6604,7 @@ function wbSheetHtml(d,sg){
   let body;
   if(pm){
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่ควรเริ่ม:',g('planStart'),'หมายเลขเครื่อง:',g('serial'))}${row('เวลาปฏิบัติงานปกติ:',g('normalTime'),'ฝ่าย',g('dept'))}${row('รหัสโปรแกรมการปฏิบัติงาน:',g('program'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('รหัสขั้นตอนการปฏิบัติงาน:',g('stepCode'),'พนักงาน:',g('employee'))}${wide('ความสำคัญ:',g('priority'))}${wide('รายละเอียดงาน:',g('detail'))}</table>${work}
-<div class="sec w">หัวข้อการปฏิบัติงาน</div><table class="tk"><thead><tr><th style="width:6%">ขั้นตอน</th><th style="width:22%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:31%">ข้อความเพิ่มเติม</th><th style="width:20%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
+<div class="sec w">หัวข้อการปฏิบัติงาน</div><table class="tk"><thead><tr><th style="width:8%">ขั้นตอน</th><th style="width:22%">คำอธิบายขั้นตอนการตรวจเช็ค</th><th style="width:31%">ข้อความเพิ่มเติม</th><th style="width:20%">ผลการปฏิบัติงาน</th><th>หมายเหตุ</th></tr></thead><tbody>${d.tasks.map(x=>`<tr><td class="c">${esc(x.n)}</td><td>${esc(x.desc)}</td><td>${esc(x.more)}</td><td>${esc(x.res)}</td><td>${esc(x.rem)}</td></tr>`).join('')}</tbody></table>${act}
 ${S('รายละเอียดของการเปลี่ยนอุปกรณ์  (Spare Part Details)')}<table><thead><tr><th rowspan="2" style="width:13%">รายการอะไหล่</th><th rowspan="2" style="width:31%">ชื่ออะไหล่</th><th rowspan="2" style="width:7%">หน่วย</th><th colspan="2">รายการเปลี่ยน</th><th colspan="2">รายการของเสีย</th></tr><tr><th style="width:17%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th><th style="width:18%">หมายเลขเครื่อง</th><th style="width:7%">จำนวน</th></tr></thead><tbody>${[...d.used,...Array(Math.max(0,4-d.used.length)).fill([])].map(r=>`<tr>${[0,1,2,3,4,5,6].map(i=>`<td style="height:17px">${esc((r||[])[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }else{
     body=`${S('รายละเอียดใบงาน')}<table>${wide('การติดตั้ง:',`${g('equipmentNo')} &nbsp; ${g('equipmentName')}`)}${row('ชื่อโครงการ:',g('project'),'ลูกค้า:',g('customer'))}${row('วันและเวลาที่แจ้ง:',g('reqDate'),'หมายเลขเครื่อง:',g('serial'))}${row('วันและเวลาที่ต้องแล้วเสร็จ:',g('planFinish'),'ฝ่าย',g('dept'))}${row('เลขที่คำร้อง:',g('reqNo'),'รหัสกลุ่มพนักงาน:',g('empGroup'))}${row('ผู้แจ้งซ่อม:',g('requester'),'พนักงาน:',g('employee'))}${wide('รับแจ้งซ่อมโดย:',g('receivedBy'))}</table>
@@ -6621,27 +6624,49 @@ ${S('รายละเอียดของการเปลี่ยนอุ
   const ph=(t,u)=>`<div class="sec">${t}</div><div class="ph">${u?`<img src="${esc(u)}" alt="${t}">`:''}</div>`;
   return p1+`<section class="sh"><div class="in">${hd('Corrective Maintenance<br>(Corrective Maintenance Work Order)',1)}<div class="bd">${ph('ภาพก่อนซ่อม',d.photos.before)}${ph('ภาพหลังซ่อม',d.photos.after)}${sigT.replace('ผู้ปฏิบัติงาน','Operator').replace('หัวหน้างาน','Supervisor').replace('ลูกค้า/ผู้แจ้งงาน','Customer/Request By').replace(/วันที่/g,'Date')}<div class="ft">Internal Use Only</div></div></div></section>`;
 }
-const WB_CSS='@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.in{padding:0 1px}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:210mm;height:296mm;padding:8mm 8mm 7mm;overflow:hidden;page-break-after:always;break-after:page;margin:0}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{text-align:center;font-weight:700}.tk th{background:#d3d3d3}.sec.w{background:none}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:8px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:16px;line-height:1.55}.hd .r{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}.hd h1,.hd .no,.hd .st{font-family:Arial,Helvetica,Loma,Tahoma,sans-serif;font-weight:700}.pm .hd h1,.pm .hd .no,.pm .hd .st{font-size:14.5px}.hd.p2 img{width:22mm}.hd .bc{width:100%;height:26px}.hd .r.bcr{justify-content:flex-start}.hd .bcr .st{margin-top:2px;line-height:1.1}.hd .no{font-weight:700;font-size:16px}.st{font-weight:700;font-size:16px}.sec{background:#d3d3d3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:56px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:40px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;padding:3mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
+const WB_CSS='@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.in{padding:0 1px}html,body{margin:0;font-family:Loma,Tahoma,sans-serif;color:#000;background:#fff}body{font-size:9.5px;line-height:1.28}.sh{width:210mm;height:296mm;padding:8mm 8mm 7mm;overflow:hidden;page-break-after:always;break-after:page;margin:0}.sh:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere}td{height:17px}th{text-align:center;font-weight:700}.tk th{background:#d3d3d3}.tk th:first-child,.tk td:first-child{white-space:nowrap}.sec.w{background:none}.c{text-align:center}.k{width:19%}.o{width:5%}.o2{width:12%}.hd{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:6px;margin-bottom:8px}.hd img{width:30mm;height:auto}.hd h1{margin:0 0 4px;font-size:16px;line-height:1.55}.hd .r{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}.hd h1,.hd .no,.hd .st{font-family:Arial,Helvetica,Loma,Tahoma,sans-serif;font-weight:700}.pm .hd h1,.pm .hd .no,.pm .hd .st{font-size:14.5px}.hd.p2 img{width:22mm}.hd .bc{width:100%;height:26px}.hd .r.bcr{justify-content:flex-start}.hd .bcr .st{margin-top:2px;line-height:1.1}.hd .no{font-weight:700;font-size:16px}.st{font-weight:700;font-size:16px}.sec{background:#d3d3d3;font-weight:700;font-size:10.5px;border:1px solid #000;border-bottom:0;padding:3px 4px}table+.sec,.ph+.sec{border-top:0}table+table>:first-child>tr:first-child>*{border-top:0}.sv{display:inline-block;width:19%;white-space:nowrap}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-right:5px;text-align:center;line-height:11px;font-size:11px;font-weight:700;vertical-align:-2px}.sig{table-layout:fixed}.sig td{text-align:left}.sig .sc{height:56px;position:relative;text-align:center;vertical-align:middle;padding:1px 4px}.sig .dt{text-align:center;position:relative}.sig .dl{position:absolute;left:4px;top:2px}.sig .lb{position:absolute;left:4px;top:2px;font-size:9px;line-height:1.1}.sg{height:40px;max-width:90%;object-fit:contain;display:block;margin:0 auto}.sig small{font-size:8px;display:block;text-align:center;line-height:1.1}.ft{text-align:center;font-size:8.5px;margin-top:3px}.ph{height:104mm;padding:3mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}.ph img{max-width:100%;max-height:100%;object-fit:contain}';
 /* บีบให้พอดี 1 หน้าต่อแผ่น (ลดสเกลทีละน้อย ขั้นต่ำ 50%) */
 const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
 const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,b=n.querySelector(".bd")||n,z=1,g=function(){b.style.zoom=z;};n.style.width="194mm";while(n.scrollHeight>A&&z>.5){z-=.02;g();}if(F&&z>=1){while(n.scrollHeight<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight>A&&z>1){z-=.02;g();}}});})();/* ย่อเฉพาะตัวใบงาน หัวกระดาษคงขนาด */';
-function wbDoc(list,sg){return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบงาน</title><style>${WB_CSS}</style></head><body>${list.map(d=>wbSheetHtml(d,sg)).join('')}`;}
-function wbPrint(list,sg){
+function wbDoc(list,sg,title){return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title||'ใบงาน')}</title><style>${WB_CSS}</style></head><body>${list.map(d=>wbSheetHtml(d,sg)).join('')}`;}
+function wbPrint(list,sg,title){
   const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาต pop-up แล้วลองอีกครั้ง',false);return false;}
-  w.document.open();w.document.write(wbDoc(list,sg)+`<script>addEventListener("load",function(){${wbFit(sg.fill)}setTimeout(function(){print();},300);});<\/script></body></html>`);w.document.close();return true;
+  w.document.open();w.document.write(wbDoc(list,sg,title)+`<script>addEventListener("load",function(){${wbFit(sg.fill)}setTimeout(function(){print();},300);});<\/script></body></html>`);w.document.close();return true;
 }
 /* ใบงาน 1 หน้า → รูป PNG (ไว้แนบเป็น "Work order form" ในรายงาน) ผ่าน SVG foreignObject */
-async function wbPng(d,sg,page){
+async function wbPngAll(d,sg,fmt,only,sc){sc=sc||2;
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';document.body.appendChild(fr);
   fr.srcdoc=wbDoc([d],sg)+'</body></html>';await new Promise(r=>{fr.onload=r;});
   const D=fr.contentDocument;try{D.defaultView.eval(wbFit(sg&&sg.fill));}catch(e){}
-  const sh=D.querySelectorAll('.sh')[page||0];if(!sh){fr.remove();return null;}
-  const xml=new XMLSerializer().serializeToString(sh),W=794,H=1123;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${W}px;height:${H}px;padding:0;box-sizing:border-box;font:9.5px/1.28 Loma,Tahoma,sans-serif;color:#000"><style>${WB_CSS.replace(/@page\{[^}]*\}/,'')}</style>${xml}</div></foreignObject></svg>`;
-  fr.remove();
-  const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,'image/png'));
+  const W=794,H=1123,out=[],ss=[...D.querySelectorAll('.sh')];
+  try{for(let k=0;k<ss.length;k++){
+    if(only!=null&&k!==only)continue;
+    const xml=new XMLSerializer().serializeToString(ss[k]);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${W}px;height:${H}px;padding:0;box-sizing:border-box;font:9.5px/1.28 Loma,Tahoma,sans-serif;color:#000"><style>${WB_CSS.replace(/@page\{[^}]*\}/,'')}</style>${xml}</div></foreignObject></svg>`;
+    const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    out.push(await new Promise(r=>c.toBlob(r,fmt==='jpg'?'image/jpeg':'image/png',.92)));
+  }}finally{fr.remove();}
+  return out;
+}
+async function wbPng(d,sg,page){return (await wbPngAll(d,sg,'png',page||0))[0]||null;}
+function wbDl(b,fn){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function wbSafe(n){return String(n||'').replace(/[\\\/:*?"<>|]+/g,'-').replace(/\.pdf$/i,'').trim().slice(0,120);}
+function wbDefName(L){const d=new Date(),p=n=>String(n).padStart(2,'0');return L.length===1?L[0].woNo:L[0].type+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());}
+function wbAskName(def,go){
+  const m=cmModal({title:'PDF file name',body:`<form class="wb-nm"><input class="inp" type="text" value="${escAttr(def)}" aria-label="PDF file name" autocomplete="off"><button class="btn btn-primary" type="submit">Print / Save as PDF</button></form>`});
+  const i=m.body.querySelector('input');setTimeout(()=>{i.focus();i.select();},50);
+  m.body.querySelector('form').onsubmit=e=>{e.preventDefault();const n=wbSafe(i.value)||def;m.close();go(n);};
+}
+async function wbPdfOf(L,sg,title){const pages=[];for(const d of L)for(const p of await wbPngAll(d,sg,'jpg',null,3))pages.push({buf:await p.arrayBuffer(),w:2382,h:3369});return plPdf(pages,title,true);}
+async function wbExport(L,sg,name,btn,zip){
+  btn.disabled=true;toast('Preparing PDF…');
+  try{
+    if(!zip)wbDl(await wbPdfOf(L,sg,name),name+'.pdf');
+    else{const files=[];for(const d of L){const nm=wbSafe(d.woNo)||'CM';files.push({name:nm+'.pdf',data:new Uint8Array(await (await wbPdfOf([d],sg,nm)).arrayBuffer())});}wbDl(plZip(files),wbDefName(L)+'.zip');}
+    toast('Downloaded');btn.disabled=false;return true;
+  }catch(e){toast('Could not create the PDF. Please try again',false);console.error(e);}
+  btn.disabled=false;return false;
 }
 async function wbPhoto(file){
   if(!file||!/^image\//.test(file.type))return '';const u=URL.createObjectURL(file);
@@ -6678,17 +6703,17 @@ function wbOpen(host,type){
   host.innerHTML=`<div class="wb-tabs" role="tablist"><button type="button" role="tab" data-t="PM">PM</button><button type="button" role="tab" data-t="CM">CM</button></div>
 <div id="wbChk" class="wb-chk" hidden></div><div id="wbList"></div>
 <div class="wb-go" hidden><div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[2]==='Operator'?'Operator signature':g[2]==='Supervisor'?'Supervisor signature':'Customer signature'}</div><canvas width="480" height="160" aria-label="Signature pad"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">Clear</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>Attach photo</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">Use saved</button>':''}<input type="file" accept="image/*" hidden></div></div>`).join('')}</div>
-<div class="wb-act"><button type="button" class="btn btn-soft" id="wbPrint">PDF</button><button type="button" class="btn btn-primary" id="wbSave">SAVE</button></div></div>`;
+<div class="wb-act"><button type="button" class="btn btn-primary" id="wbPrint">PDF</button><button type="button" class="btn btn-soft" id="wbZip" hidden>PDF per CM (ZIP)</button></div></div>`;
   WO_SIGS.forEach(g=>{pads[g[0]]=woPad(host.querySelector(`.wo-sig[data-g="${g[0]}"] canvas`));});
   const rows=()=>WB.list.map((d,i)=>[d,i]).filter(([d])=>d.type===WB.view);
   const paint=()=>{
     const R=rows(),cm=WB.view==='CM';
     host.querySelectorAll('.wb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===WB.view));
-    host.querySelector('.wb-go').hidden=!R.length;
-    host.querySelector('#wbList').innerHTML=R.length?`<div class="wb-rows"><label class="wb-all"><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''}><span>Select all</span></label>${R.map(([d,i])=>`<div class="wb-row"><div class="wb-h"><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="Select"><b>${esc(d.woNo)}</b><span class="wb-m">${esc(d.equipmentNo)} · ${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</span>${stPill(d.status)}<button type="button" class="btn btn-soft wb-e" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'Hide details':'Edit'}</button></div>${cm?`<div class="wb-p">${['before','after'].map(k=>`<div class="wb-s"><label class="btn btn-soft wb-ph${d.photos[k]?' ok':''}"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${k==='before'?'Before':'After'}</span></label>${d.photos[k]?`<span class="wb-tw"><button type="button" class="wb-th" data-view="${i}:${k}" aria-label="View photo"><img src="${d.photos[k]}" alt=""></button><button type="button" class="wb-x" data-del="${i}:${k}" aria-label="Remove photo">×</button></span>`:''}</div>`).join('')}</div>`:''}${d.ed?wbEditor(d,i):''}</div>`).join('')}</div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
+    host.querySelector('.wb-go').hidden=!R.length;host.querySelector('#wbZip').hidden=!cm;
+    host.querySelector('#wbList').innerHTML=R.length?`<div class="wb-rows"><label class="wb-all"><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''}><span>Select all</span></label>${R.map(([d,i])=>`<div class="wb-row${d.done?' done':''}"><div class="wb-h"><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="Select"><b>${esc(d.woNo)}</b><span class="wb-m">${esc(d.equipmentNo)} · ${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</span>${stPill(d.status)}${d.done?'<span class="wb-dn">PDF done</span>':''}<button type="button" class="btn btn-soft wb-e" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'Hide details':'Edit'}</button></div>${cm?`<div class="wb-p">${['before','after'].map(k=>`<div class="wb-s"><label class="btn btn-soft wb-ph${d.photos[k]?' ok':''}"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${k==='before'?'Before':'After'}</span></label>${d.photos[k]?`<span class="wb-tw"><button type="button" class="wb-th" data-view="${i}:${k}" aria-label="View photo"><img src="${d.photos[k]}" alt=""></button><button type="button" class="wb-x" data-del="${i}:${k}" aria-label="Remove photo">×</button></span>`:''}</div>`).join('')}</div>`:''}${d.ed?wbEditor(d,i):''}</div>`).join('')}</div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
     const c=host.querySelector('#wbChk'),miss=cm?R.filter(([d])=>d.on!==false&&(!d.photos.before||!d.photos.after)):[];
     c.hidden=!WB.view;
-    c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>Attach Excel</span></button>${R.length?` <b>${R.length}</b> <span>work orders</span>`:''}${cm&&R.length?` <span>Photos complete</span> <b>${R.length-miss.length}/${R.length}</b>${miss.length>1?' <button type="button" class="btn btn-soft" id="wbMiss">Missing photos first</button>':''} <label class="btn btn-soft" style="cursor:pointer"><span>Attach photos</span><input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
+    c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>Attach Excel</span></button>${R.length?` <b>${R.length}</b> <span>work orders</span>`:''}${WB.list.length?' <button type="button" class="btn btn-soft" id="wbClear"><span>Clear list</span><span class="wb-sure">Tap again to clear</span></button>':''}${cm&&R.length?` <span>Photos complete</span> <b>${R.length-miss.length}/${R.length}</b>${miss.length>1?' <button type="button" class="btn btn-soft" id="wbMiss">Missing photos first</button>':''} <label class="btn btn-soft" style="cursor:pointer"><span>Attach photos</span><input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
   };
   WB.paint=paint;
   const addFiles=async fs=>{
@@ -6706,7 +6731,7 @@ function wbOpen(host,type){
     const t=e.target;
     if(t.id==='wbAll'){rows().forEach(([d])=>{d.on=t.checked;});paint();return;}
     if(t.dataset.on!=null){WB.list[+t.dataset.on].on=t.checked;return;}
-    if(t.dataset.ed){const [i,k]=t.dataset.ed.split(':'),d=WB.list[+i];if(k==='used')d.used=wbUsedParse(t.value);else if(k==='actualStart'||k==='actualFinish')d[k]=wbUnloc(t.value);else d[k]=t.value.trim();if(k==='actualFinish'||k==='actualStart'||k==='status')paint();return;}
+    if(t.dataset.ed){const [i,k]=t.dataset.ed.split(':'),d=WB.list[+i];d.done=0;if(k==='used')d.used=wbUsedParse(t.value);else if(k==='actualStart'||k==='actualFinish')d[k]=wbUnloc(t.value);else d[k]=t.value.trim();if(k==='actualFinish'||k==='actualStart'||k==='status')paint();return;}
     if(t.id==='wbBulk'){
       const fs=[...t.files].sort((a,b)=>a.name.localeCompare(b.name,'th',{numeric:true}));t.value='';
       const cms=WB.list.filter(d=>d.type==='CM'),rest=[];let byName=0,byOrder=0;
@@ -6716,7 +6741,7 @@ function wbOpen(host,type){
       }
       for(const f of rest){const d=cms.find(x=>!x.photos.before||!x.photos.after);if(!d)break;const u=await wbPhoto(f);if(u){d.photos[d.photos.before?'after':'before']=u;byOrder++;}}
       paint();toast(byName+byOrder?'Photos attached':'No photos attached',!!(byName+byOrder));return;}
-    if(t.dataset.ph){const [i,k]=t.dataset.ph.split(':');const u=await wbPhoto(t.files[0]);t.value='';if(u){WB.list[+i].photos[k]=u;paint();}else toast('Could not attach this photo. Use a JPG or PNG',false);return;}
+    if(t.dataset.ph){const [i,k]=t.dataset.ph.split(':');const u=await wbPhoto(t.files[0]);t.value='';if(u){WB.list[+i].photos[k]=u;WB.list[+i].done=0;paint();}else toast('Could not attach this photo. Use a JPG or PNG',false);return;}
     if(t.type==='file'&&t.closest('.wo-sig')){const g=t.closest('.wo-sig'),f=t.files[0];t.value='';if(f&&!(await pads[g.dataset.g].fromFile(f)))toast('Could not attach this photo. Use an image under 8 MB',false);}
   });
   host.addEventListener('click',async e=>{
@@ -6724,13 +6749,14 @@ function wbOpen(host,type){
     if(t.dataset.t){WB.view=t.dataset.t;paint();if(!rows().length)pop();return;}
     if(t.id==='wbAdd'){pop();return;}
     if(t.dataset.view){const p=WB.list[+t.dataset.view.split(':')[0]].photos;openImageViewer([{label:'Before',src:p.before},{label:'After',src:p.after}].filter(x=>x.src));return;}
-    if(t.dataset.del){const [i,k]=t.dataset.del.split(':');WB.list[+i].photos[k]='';paint();return;}
+    if(t.dataset.del){const [i,k]=t.dataset.del.split(':');WB.list[+i].photos[k]='';WB.list[+i].done=0;paint();return;}
     if(t.id==='wbMiss'){const x=d=>d.type==='CM'&&(!d.photos.before||!d.photos.after)?0:1;WB.list.sort((a,b)=>x(a)-x(b)||a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();return;}
     if(t.dataset.edit!=null){const d=WB.list[+t.dataset.edit];d.ed=!d.ed;paint();return;}
-    if(t.id==='wbPrint'||t.id==='wbSave'){
+    if(t.id==='wbClear'){if(!t.classList.contains('armed')){t.classList.add('armed');setTimeout(()=>t.classList.remove('armed'),3000);return;}WB.list=[];paint();return;}
+    if(t.id==='wbPrint'||t.id==='wbZip'){
       const L=sel();if(!L.length){toast('Select a work order first',false);return;}
-      if(t.id==='wbPrint'){wbPrint(L,sgOf());return;}
-      t.disabled=true;try{const done=await wbSaveRecs(L,sgOf())||[];if(done.length){WB.list=WB.list.filter(d=>!done.includes(d.woNo));paint();}}catch(x){toast('Could not save. Please try again',false);}t.disabled=false;return;}
+      if(t.id==='wbZip'){if(await wbExport(L,sgOf(),'',t,true)){L.forEach(d=>{d.done=1;});paint();}}else wbAskName(wbDefName(L),n=>{if(wbPrint(L,sgOf(),n)){L.forEach(d=>{d.done=1;});paint();}});
+      return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
   });
@@ -6793,7 +6819,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 90 · 2 Dec 2026';
+const APP_BUILD='Phase 94 · 2 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */

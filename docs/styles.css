@@ -1509,3 +1509,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #wbCard .wb-x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .wb-ed{margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:6px}
 @media(max-width:560px){.wb-p{grid-template-columns:minmax(0,1fr)}}
+#wbClear .wb-sure,#wbClear.armed span:first-child{display:none}#wbClear.armed .wb-sure{display:inline}#wbClear.armed{border-color:var(--danger,#c62828);color:var(--danger,#c62828)}
+.wb-act .btn[hidden]{display:none!important}.wb-nm{display:grid;gap:12px;min-width:min(320px,80vw)}.wb-nm .inp{min-height:46px;font-size:16px}.wb-nm .btn{min-height:46px}
+.wb-row.done{background:rgba(46,125,50,.12);border-color:#2e7d32;box-shadow:inset 4px 0 0 #2e7d32}.wb-dn{color:#2e7d32;font-weight:700;font-size:12px;white-space:nowrap}.wb-dn::before{content:'✓ '}
