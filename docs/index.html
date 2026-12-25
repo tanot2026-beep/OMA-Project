@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
-<link rel="stylesheet" href="styles.css?v=1798185244638">
+<link rel="stylesheet" href="styles.css?v=1798201783980">
 <style>
 /* ธีม OMA: สี มุม และแท็บแบบเดียวกับ Project List / KPI / Finance · ลบไฟล์นี้และบรรทัด include("theme") ใน index = กลับธีมเดิม */
 :root{
@@ -638,7 +638,7 @@
   </div>
 </div>
 
-<script src="script.js?v=1798185244638"></script>
+<script src="script.js?v=1798201783980"></script>
 <style>
 #wr{--w-pm:#2F6BF0;--w-cm:#D97706;--w-cl:#0E9384;--w-rf:#7C5CF5;--w-ro:#DB2777;--w-ot:#8D97A5;--w-a0:#2E9E6B;--w-a1:#B58A00;--w-a2:#D9622B;--w-a3:#B42318}
 :root[data-theme="dark"] #wr{--w-pm:#4A7DF5;--w-cm:#C97A12;--w-cl:#16998A;--w-rf:#8B6DF8;--w-ro:#DB4B8B;--w-a3:#E5574B}
@@ -1095,6 +1095,632 @@ run('งานที่มอบหมาย',()=>{
   const f=()=>{const z=!list.querySelector('.assign-card')&&!st.textContent.trim();sec.classList.toggle('qk-zero',z);const can=z&&canAssign();a.style.display=can?'':'none';tg.style.display=can?'':'none';};
   [list,st,as].forEach(x=>new MutationObserver(f).observe(x,{childList:true,attributes:true,attributeFilter:['style']}));f();
 });
+})();
+</script>
+
+<style>
+/* หน้าตาแบบง่าย: ขนาดตัวอักษร กล่อง คำ และหัวเว็บแบบเดียวกับแอป OMA อื่น · ลบไฟล์นี้และบรรทัด include("ease") ใน index = กลับแบบเดิม */
+/* ตัวอักษร: 20 หัวเว็บ · 16 หัวการ์ด · 14.5 เนื้อหา · 13 รอง */
+:root main{font-size:14.5px}
+:root .dc-head b,:root .card-h h3,:root .is-card h3{font-size:16px;font-weight:700}
+:root .is-kpi span,:root .kpi .k-lbl,:root .field label,:root label.f-lbl{font-size:13px!important;font-weight:500;color:var(--ink-soft)}
+:root .field label{font-weight:600}
+:root .is-kpi small{font-size:12.5px;color:var(--ink-faint)}:root .is-kpi b{font-size:26px}
+:root .btn{font-size:14px;min-height:42px}:root .tin,:root input.tin,:root select.tin,:root #usersSearch{font-size:14.5px;min-height:44px}
+:root thead th{font-size:13px;font-weight:600;color:var(--ink-faint)}
+:root .menu-item{font-size:14.5px}
+
+/* หัวเว็บ: สูง 80 เท่าแอปอื่น ปุ่ม TH|EN มุมขวาตำแหน่งเดียวกัน */
+:root header.app{height:80px;padding:0 28px!important;gap:14px!important}
+:root header.app .brandmark img{max-height:42px!important}
+:root header.app .brand-text h1{font-size:20px;letter-spacing:-.02em}
+:root header.app .td-user{order:8}
+:root header.app .lang-toggle.ez-lg{order:9;position:relative;isolation:isolate;display:inline-flex;flex:none;align-items:center;width:78px;height:32px;min-height:0;min-width:0;margin:0;padding:3px;border:0;border-radius:99px;background:#E6E9EF;box-shadow:none;cursor:pointer}
+.ez-lg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:36px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.22);transition:transform .22s cubic-bezier(.3,.9,.4,1)}
+.ez-lg::after{content:"";position:absolute;inset:-7px 0}
+.ez-lg:has([data-l=en].on)::before{transform:translateX(36px)}
+:root .ez-lg [data-l]{flex:0 0 36px;width:36px;height:26px;padding:0;border-radius:99px;background:none!important;box-shadow:none;text-align:center;font-size:12.5px;font-weight:600;line-height:26px;color:#566070}
+:root .ez-lg [data-l].on{color:#C81E1E}
+.ez-lg:focus-visible{outline:3px solid #2563EB;outline-offset:1px}
+:root[data-theme="dark"] header.app .lang-toggle.ez-lg{background:#2B313B}:root[data-theme="dark"] .ez-lg::before{background:#475061}:root[data-theme="dark"] .ez-lg [data-l]{color:#AEB6C2}:root[data-theme="dark"] .ez-lg [data-l].on{color:#fff}
+
+/* เมนูซ้าย + แท็บ */
+.side-item .ez-i{width:19px;height:19px;flex:none;opacity:.8}
+.td-secw .ez-i{display:none}
+@media(min-width:1000px){:root body.has-side .side-item{display:flex;align-items:center;gap:11px;min-height:46px;font-size:14.5px;line-height:1.35}:root body.has-side .side-item[hidden]{display:none}}
+:root .tab{font-size:14.5px;min-height:46px}
+:root .tab .pill{font-size:12px;background:var(--surface-2);border:0;color:var(--ink-faint);padding:2px 8px;border-radius:99px}
+
+/* ปุ่มเลือกแบบเรียงติดกัน (แทนปุ่มสีแดงหลายปุ่มในหน้าเดียว) */
+.ez-seg,:root .cm-seg{display:inline-flex!important;flex-wrap:nowrap;gap:2px!important;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border-radius:12px;background:#E9ECF0;margin:0}
+:root .cm-seg{margin:0 0 14px;float:none!important}.ez-seg::-webkit-scrollbar,.cm-seg::-webkit-scrollbar{display:none}
+.ez-seg button,:root .cm-seg .btn{flex:none;min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;box-shadow:none;font-size:14px;font-weight:600;color:var(--ink-soft);white-space:nowrap;cursor:pointer}
+.ez-seg button:hover,:root .cm-seg .btn:hover{color:var(--ink);background:rgba(255,255,255,.55)}
+.ez-seg button[aria-pressed=true],:root .cm-seg .btn.on{background:var(--surface);color:var(--accent-deep);font-weight:700;box-shadow:0 1px 3px rgba(16,19,23,.16)}
+.ez-seg button:focus-visible,.cm-seg .btn:focus-visible{outline:2px solid var(--accent-fill);outline-offset:-2px}
+:root[data-theme="dark"] .ez-seg,:root[data-theme="dark"] .cm-seg{background:#20252D}:root[data-theme="dark"] .ez-seg button:hover,:root[data-theme="dark"] .cm-seg .btn:hover{background:#2B313B}
+:root[data-theme="dark"] .ez-seg button[aria-pressed=true],:root[data-theme="dark"] .cm-seg .btn.on{background:#39414D;color:#fff}
+.ez-ib{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-soft);cursor:pointer}.ez-ib:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
+
+/* ภาพรวม */
+:root #panel-dash{max-width:1240px}
+#dashFilterRow label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#dashFilterRow{gap:10px!important}#dashFilterRow select{font-size:14.5px!important}#dashFilterRow #dashRangeFilter,#dashFilterRow #dashRefresh{display:none}#dashFilterRow .ez-ib{margin-left:auto}
+#kpiRow,:root #kpiRow.kpi-row{display:grid!important;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px;padding:0;border:0;background:none;box-shadow:none}
+.ez-k{padding:16px 20px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.ez-k span{display:block;font-size:13px;color:var(--ink-soft)}.ez-k b{display:block;margin-top:4px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ez-hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 16px}.ez-hero b{display:inline;margin:0}.ez-hero .pc{font-size:28px;font-weight:700;color:var(--accent-deep);line-height:1.2;font-variant-numeric:tabular-nums}
+.ez-hero span.of{display:inline;font-size:14.5px;margin-left:8px}.ez-hero .t{grid-column:1/-1}.ez-hero i{grid-column:1/-1;height:8px;margin-top:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.ez-hero i u{display:block;height:100%;border-radius:9px;background:var(--accent-fill)}
+#progSummary,#progTotalPct{display:none!important}#progCard #progChart{margin-top:4px!important}
+#progChart .prog-row{font-size:14px}.ez-two{order:4;margin-bottom:14px}@media(max-width:1179px){.ez-two>.dash-card{margin-bottom:14px}}
+@media(min-width:1180px){#panel-dash.active .ez-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-bottom:14px}.ez-two>.dash-card{margin:0!important}}
+.ez-more{margin:10px 0 0}.ez-more[hidden]{display:none}
+#progChart:not(.all) .prog-row:nth-child(n+9){display:none}
+
+/* เพิ่มรายการ */
+#panel-add .imgslot .tagn{background:var(--surface-2);color:var(--ink-soft);font-size:12.5px;font-weight:600}
+#panel-add .imgslot .cap{font-size:14px;font-weight:600}
+#panel-add .drop{border:1.5px dashed #C3C9D2;background:#FAFBFC}#panel-add .drop:hover{border-color:var(--accent-fill);background:var(--accent-wash)}
+:root[data-theme="dark"] #panel-add .drop{background:var(--surface-2);border-color:var(--line)}
+#panel-add .drop .drop-hint{font-size:13px}#panel-add .drop .drop-hint b{font-size:14px}
+#panel-add .card-h .step{background:var(--accent-wash);color:var(--accent-deep);border:0;font-weight:700}
+
+/* บันทึกแล้ว */
+#panel-saved .rrow .tt{font-size:15.5px}:root #panel-saved .rrow .loc{font-size:13px;color:var(--ink-soft)}#panel-saved .rrow .meta{font-size:13px;color:var(--ink-faint)}
+:root #panel-saved .rrow .thumb{width:92px;background-color:var(--surface-2)}
+#panel-saved .rrow .thumb .cnt{font-size:11px}
+.ez-noimg{position:absolute;inset:0;display:grid;place-items:center;color:#B3BAC5}
+
+/* ตาราง: หัวติดบน แถวโปร่ง ปุ่มแก้/ลบเป็นไอคอน */
+:root .cm-wrap,:root .table-wrap{border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);background:var(--surface)}
+:root .cm-tbl{font-size:14px}:root .cm-tbl th{padding:11px 14px;font-size:13px;font-weight:600;color:var(--ink-faint);background:var(--surface-2)}
+:root .cm-tbl td{padding:10px 14px;vertical-align:middle;line-height:1.45}:root .cm-tbl tbody tr:nth-child(even){background:none}
+:root .cm-tbl tbody tr:hover{background:var(--surface-2)}
+.ez-d{white-space:nowrap}.ez-d small{display:block;font-size:12.5px;color:var(--ink-faint)}.ez-c{white-space:nowrap;font-weight:600}
+.ez-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:200px;white-space:normal}.ez-t:hover{-webkit-line-clamp:unset}
+.ez-s{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:#EEF0F3;color:#3C434F}
+.ez-s.g{background:#E3F5EA;color:#14663A}.ez-s.b{background:#E4EDFD;color:#1D4FA8}.ez-s.y{background:#FDF0D5;color:#8A4B06}.ez-s.r{background:#FDE7E7;color:#A81C1C}
+:root[data-theme="dark"] .ez-s{background:#2B313B;color:#D5DAE2}:root[data-theme="dark"] .ez-s.g{background:#173626;color:#86DBA8}:root[data-theme="dark"] .ez-s.b{background:#1B2C4A;color:#A5C6FA}:root[data-theme="dark"] .ez-s.y{background:#3A2C12;color:#F1C574}:root[data-theme="dark"] .ez-s.r{background:#3F1E1E;color:#F6A9A2}
+:root .cm-act .btn{min-height:36px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+#masterBody td{font-size:14px}
+.ez-act{font-size:0!important;width:36px!important;height:36px!important;min-width:36px;display:inline-grid!important;place-items:center;border-radius:9px;color:var(--ink-soft)}.ez-act svg{width:17px;height:17px}.ez-act:hover{background:var(--surface-2);color:var(--ink)}.ez-act.del:hover{color:var(--accent-deep);background:var(--accent-wash)}
+
+/* CMMS: ค้นหา + ปุ่ม แถวเดียว แล้วตัวเลข แล้วตาราง */
+.cm-sec:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.cm-sec>*{grid-column:1/-1;min-width:0;margin:0!important}.cm-sec>.cm-bar{display:contents}
+.cm-sec>.cm-top{grid-area:1/2;display:flex;gap:8px;padding:0}.cm-sec>.cm-top .panel-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:-1px}
+.cm-sec .cm-bar>.cm-q{grid-area:1/1;width:100%;max-width:none;margin:0}.cm-sec .cm-bar>.cm-chips{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px}.cm-sec .cm-bar>.cm-chips:empty{display:none}
+.cm-sec>.cm-dash{grid-row:3}.cm-sec>.cm-dash:empty{display:none}.cm-sec .cm-bar>.cm-count{grid-row:4;grid-column:1;margin:0;font-size:14px;color:var(--ink-soft);font-weight:600}
+.cm-sec>.td-cols{grid-row:4;grid-column:2}.cm-sec>.cm-wrap{grid-row:5}.cm-sec>.cm-pg{grid-row:6}.cm-sec>.cm-pg:empty{display:none}
+.cm-sec .is-kpis{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}:root .cm-sec .is-kpi{padding:14px 20px}
+.cm-sec .td-graph{margin:8px 0 0}
+.is-kpi.ez-w b{color:#A2540A}:root[data-theme="dark"] .is-kpi.ez-w b{color:#F1C574}
+:root .cm-tools .btn{white-space:nowrap}
+
+/* งานภายใน OMA: รายการงานซ้าย รายละเอียดขวา */
+.oma-search{padding:14px 24px 0!important;background:none!important;border:0!important}:root .oma-search .tin{max-width:420px;width:100%}
+#omaSub:not(.nav-off){padding:14px 24px 4px;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+#omaSub .oma-grp{display:block;margin:0;padding:12px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+#omaSub .oma-sec{width:auto;padding:2px 10px 8px;font-size:13px;font-weight:600;color:var(--ink-faint);white-space:normal}
+#omaSub .oma-chips{display:flex;flex-direction:column;gap:2px}
+:root #omaSub .oma-chip{display:block;width:100%;max-width:none;min-height:42px;padding:9px 12px;border:0;border-radius:9px;background:none;text-align:left;font-size:14.5px;font-weight:500;line-height:1.4;color:var(--ink);white-space:normal}
+:root #omaSub .oma-chip:hover{background:var(--surface-2)}:root #omaSub .oma-chip.active{background:var(--accent-wash);color:var(--accent-deep);font-weight:700}
+@media(min-width:1180px){
+  body.ez-oma #omaSub{position:absolute;left:calc(var(--sideW) + 24px);width:330px;margin:0!important;padding:16px 0 24px!important;grid-template-columns:1fr!important}
+  body.ez-oma main{margin-left:calc(var(--sideW) + 354px)!important;min-height:var(--ez-oh,0)}
+  body.ez-oma.side-closed #omaSub{left:24px}body.ez-oma.side-closed main{margin-left:354px!important}
+}
+.ez-ref{border-style:solid!important;border-color:var(--line-soft)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow);padding:20px 24px!important}
+.ez-ref .om-empty,.ez-ref .om-ref>summary{display:none}:root .ez-ref .om-ref{margin:0;font-size:14.5px;line-height:1.7}.ez-ref .om-ref dl{gap:8px 16px!important}.ez-ref .om-ref .om-d{margin:0 0 16px}
+:root [id^="panel-om"]{scroll-margin-top:16px}:root [id^="panel-om"]>.panel-title{font-size:20px;margin-bottom:12px}
+
+/* ผู้ใช้และสิทธิ์ */
+:root #panel-users{max-width:1240px}
+#panel-users #pagePermContainer th:nth-child(2){display:table-cell}   /* กฎเดิมที่ซ่อนช่องรหัสผ่าน ไปซ่อนหัวข้อ manager ในตารางสิทธิ์ด้วย */
+:root #panel-users #usersBody tr>td:nth-child(2){display:none!important}   /* มือถือเคยแสดงช่องรหัสผ่าน */
+#panel-users #pagePermContainer{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.ez-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ez-p section{padding:16px 18px 8px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+.ez-p h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:16px;font-weight:700}.ez-p h4 small{font-size:13px;font-weight:600;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.ez-p em{display:block;margin:0 0 8px;font-style:normal;font-size:13px;color:var(--ink-faint)}
+.ez-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-top:1px solid var(--line-soft);font-size:14.5px;color:var(--ink);cursor:pointer}
+.ez-sw input{appearance:none;-webkit-appearance:none;flex:none;width:42px!important;height:24px!important;margin:0;border:0;border-radius:99px;background:#C6CCD5;position:relative;cursor:pointer;transition:background .16s}
+.ez-sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .16s}
+.ez-sw input:checked{background:#1E9E57}.ez-sw input:checked::after{transform:translateX(18px)}.ez-sw input:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.ez-save{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px 10px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-lift);font-size:14.5px;font-weight:600}.ez-save[hidden]{display:none}.ez-save span{margin-right:auto}
+.ez-note{margin:0 0 12px;font-size:14px;color:var(--ink-soft)}
+#panel-users .user-cols .card-h .step{display:none}#panel-users .user-cols .card-h{padding:0 0 14px;margin-bottom:16px}
+@media(min-width:760px){#panel-users .ez-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}#panel-users .ez-form>*{margin-top:0!important}#panel-users .ez-form>.w{grid-column:1/-1}}#panel-users .ez-form>.pp-btn{align-self:end;min-height:44px;height:44px}#panel-users .ez-form select.tin{width:100%;max-width:none}
+
+/* โครงรอโหลด */
+.ez-sk{display:inline-block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2) 25%,#E4E7EC 45%,var(--surface-2) 65%);background-size:300% 100%;animation:ezsk 1.3s linear infinite}
+:root[data-theme="dark"] .ez-p .ez-sw input{background:#4A5260!important}:root[data-theme="dark"] .ez-p .ez-sw input:checked{background:#1E9E57!important}
+:root[data-theme="dark"] .ez-sk{background-image:linear-gradient(90deg,#20252D 25%,#2E3540 45%,#20252D 65%)}
+#pageLoad.on{display:block;background:transparent}#pageLoad .pl-ring{display:none}
+.ez-ld{position:absolute;right:0;bottom:0;padding:24px 28px;background:var(--bg);overflow:hidden}
+.ez-ld>div{display:grid;gap:14px;margin:0 0 14px}.ez-ld p{margin:0;padding:18px 20px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.ez-ld .k{grid-template-columns:2.2fr 1fr 1fr 1fr}.ez-ld .c{grid-template-columns:1fr 1.25fr}.ez-ld .c p{height:300px}.ez-ld .f{grid-template-columns:170px 260px}.ez-ld .f .ez-sk{height:42px;border-radius:12px}.ez-ld .l p{flex-direction:row;align-items:center;gap:18px;height:86px}
+@media(max-width:700px){.ez-ld{padding:16px 14px}.ez-ld .k{grid-template-columns:1fr 1fr 1fr;gap:10px}.ez-ld .k p:first-child{grid-column:1/-1}.ez-ld .k p{padding:14px}.ez-ld .c,.ez-ld .f{grid-template-columns:1fr}}
+@keyframes ezsk{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.ez-sk{animation:none}.ez-lg::before,.ez-sw input,.ez-sw input::after{transition:none}}
+
+@media(max-width:1179px){.ez-p{grid-template-columns:1fr 1fr}#kpiRow,:root #kpiRow.kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}.ez-k.ez-hero{grid-column:1/-1}}
+@media(max-width:999px){:root header.app{height:72px;padding:0 20px!important}}
+@media(max-width:700px){
+  :root header.app{gap:8px!important;padding:0 20px 0 14px!important}:root header.app .brandmark img{max-height:32px!important}
+  #tdSec{padding:0 4px;font-size:15px}:root header.app #userChip{padding:4px}#userChip::after{display:none}
+  :root .tab{font-size:14.5px;padding:11px 14px}
+  .ez-k{padding:12px 14px}.ez-k b,.ez-hero .pc{font-size:23px}#kpiRow,:root #kpiRow.kpi-row{gap:10px}
+  #dashFilterRow #dashMainFilter{flex:1 1 100%;width:100%!important}#dashFilterRow .ez-seg{flex:1}#dashFilterRow .ez-seg button{flex:1;padding:0 8px}
+  .ez-p{grid-template-columns:1fr}.ez-save{padding-left:14px}
+  .cm-seg{display:flex!important}.cm-seg .btn{flex:1 0 auto!important;padding:0 12px!important}
+  .cm-sec .is-kpis{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}:root .cm-sec .is-kpi{padding:12px 14px}:root .cm-sec .is-kpi b{font-size:21px}
+  .cm-tools .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cm-tools .btn{width:44px;height:44px;padding:0;justify-content:center}
+  #omaSub:not(.nav-off){padding:12px 14px 4px;grid-template-columns:1fr}.oma-search{padding:12px 14px 0!important}
+  /* ตารางบนมือถือ = การ์ด อ่านได้โดยไม่ต้องเลื่อนข้าง */
+  .cm-sec>.td-cols{display:none!important}:root .cm-sec>.cm-wrap{max-height:none;overflow:visible;border:0;background:none;box-shadow:none}
+  .cm-sec .cm-tbl thead{display:none}:root .cm-sec .cm-tbl,.cm-sec .cm-tbl tbody{display:block;width:100%;min-width:0!important}
+  .cm-sec .cm-tbl tr{position:relative;display:block;margin:0 0 10px;padding:12px 16px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface)!important;box-shadow:var(--shadow)}
+  :root .cm-sec .cm-tbl td{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border:0;text-align:right;min-width:0!important;font-size:14px}
+  .cm-sec .cm-tbl td[data-l]::before{content:attr(data-l);flex:none;max-width:42%;color:var(--ink-faint);font-size:13px;text-align:left}
+  .cm-sec .cm-tbl td.ez-0,.cm-sec .cm-tbl td.td-x{display:none!important}.cm-sec .cm-tbl td.ez-c{font-size:15.5px;font-weight:700;padding-bottom:7px}.cm-sec .cm-tbl td.ez-c::before{display:none}
+  .cm-sec .cm-tbl td.cm-act,.cm-sec .cm-tbl td.cm-img{position:absolute;top:10px;right:14px;width:auto;padding:0}.cm-sec .cm-tbl td.ez-c{padding-right:96px}.cm-sec .cm-tbl td.cm-msg{display:block;text-align:center}
+  .ez-t{min-width:0}.ez-d small{display:inline;margin-left:6px}
+  #usersBody td[data-label="Status"]{gap:0!important}#usersBody .status-dot{margin:0 8px 0 auto!important}#usersBody tr{background:var(--surface)!important}
+  #masterBody td:empty{display:none!important}#masterBody tr{display:flex;flex-direction:column}#masterBody td[data-label="Equipment"]{order:-1;font-size:15.5px;font-weight:700;justify-content:flex-start!important;text-align:left!important}#masterBody td[data-label="Equipment"]::before{display:none!important}#masterBody td[data-t]::before{content:attr(data-t)!important}#usersBody td[data-t]::before{content:attr(data-t)!important}#masterBody td[data-label="Order"],#masterBody td[data-label="Project Code"]{display:none!important}
+}
+@media(max-width:430px){:root header.app .brandmark{display:none}}
+@media print{.ez-lg,.ez-save{display:none!important}}
+</style>
+<script>
+(function(){
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const run=(n,f)=>{try{f();}catch(e){console.error('ease '+n,e);}};   // จุดไหนพลาด หน้านั้นเหลือแบบเดิม
+const svg=(d,s)=>'<svg class="ez-i" viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const IC={doc:'<path d="M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4"/>',oma:'<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>',cmms:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>',re:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',img:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/>'};
+const F=n=>Number(n||0).toLocaleString('en-US');
+
+/* คำสั้นลง ความหมายเดิม */
+Object.assign(I18N_TH,{'Report documents':'ตรวจอุปกรณ์','OMA task management':'งานภายใน OMA','User management':'ผู้ใช้และสิทธิ์','Records':'บันทึกแล้ว','Master Data':'ทะเบียนอุปกรณ์','Team':'ทีมงาน',
+  'Recorded so far':'ตรวจแล้ว','All records':'บันทึกทั้งหมด','By project':'แยกตามโครงการ','Show all projects':'ดูทุกโครงการ','Show fewer':'ย่อ','Refresh Data':'รีเฟรชข้อมูล',
+  'Scan QR/Barcode to Open Form':'สแกน QR','Page Permissions':'สิทธิ์การใช้งาน','Delete Button':'ลบรายการ','Manage Users':'จัดการผู้ใช้','Scan/Print QR':'สแกน / พิมพ์ QR',
+  'Manager':'ผู้จัดการ','Team Lead':'หัวหน้าทีม','Inspector':'ผู้ตรวจ','Observer':'ผู้ดูอย่างเดียว','Administrator':'ผู้ดูแลระบบ','Admin always sees everything. Turn on what each role can use, then save.':'admin ใช้ได้ทุกอย่างเสมอ เปิดสิ่งที่แต่ละบทบาทใช้ได้ แล้วกดบันทึก',
+  'Project Code':'รหัสโครงการ','Alias':'ชื่อย่อ','Can sign in':'ใช้งานได้','Turned off':'ปิดใช้งาน','Discard':'ยกเลิก','Save':'บันทึก','inspector — Inspector':'ผู้ตรวจ (inspector)','observer — Observer':'ผู้ดูอย่างเดียว (observer)','leader — Team Lead':'หัวหน้าทีม (leader)','manager — Manager':'ผู้จัดการ (manager)','admin — Administrator':'ผู้ดูแลระบบ (admin)'});
+I18N_RE.push([/^of ([\d,]+) · ([\d,]+) left$/,m=>'จาก '+m[1]+' รายการ · เหลือ '+m[2]],[/^(\d+) of (\d+) on$/,m=>'เปิด '+m[1]+' จาก '+m[2]],[/^(\d+) changes?$/,m=>'แก้ไข '+m[1]+' จุด'],[/^(\d+) days$/,m=>m[1]+' วัน']);
+
+/* โครงหน้าระหว่างรอข้อมูลครั้งแรก: หัวเว็บและแท็บเป็นของจริง กล่องข้างล่างวางเหมือนหน้าที่จะขึ้น */
+run('รอโหลด',()=>{
+  const sk=(w,h)=>'<span class="ez-sk" style="width:'+w+';height:'+(h||12)+'px"></span>',P=x=>'<p>'+x+'</p>';let e=null;
+  const draw=()=>{const L=$('#pageLoad');if(!L||!L.classList.contains('on'))return;const nav=[...document.querySelectorAll('nav.tabs')].find(n=>n.offsetHeight)||document.querySelector('header.app'),r=nav.getBoundingClientRect(),a=document.querySelector('#mainNav .tab.active'),dash=!a||a.dataset.tab==='dash';
+    if(!e){e=mk('div','ez-ld');L.appendChild(e);}e.style.top=Math.max(0,r.bottom)+'px';e.style.left=(nav.tagName==='NAV'?r.left:0)+'px';const m=dash?'d':'l';if(e.dataset.m===m)return;e.dataset.m=m;
+    e.innerHTML=dash?'<div class="f">'+sk('100%')+sk('100%')+'</div><div class="k">'+P(sk('30%')+sk('60%',24)+sk('100%',8))+(P(sk('60%')+sk('45%',24))).repeat(3)+'</div><div class="c">'+P(sk('35%',16)+sk('90%')+sk('75%')+sk('85%')+sk('60%'))+P(sk('30%',16)+sk('100%',210))+'</div>'
+      :'<div class="f">'+sk('100%')+'</div><div class="l">'+P(sk('62px',56)+sk('45%',14)).repeat(6)+'</div>';};
+  const ps=pageLoadStart;pageLoadStart=function(){ps.apply(this,arguments);[0,60,250,700].forEach(t=>setTimeout(()=>run('รอโหลด',draw),t));run('รอโหลด',draw);};
+  if(document.body.classList.contains('pl-busy'))draw();addEventListener('resize',draw);
+});
+
+run('หัวเว็บ',()=>{
+  const b=document.querySelector('header.app .lang-toggle'),l=b.closest('.td-line');b.classList.add('ez-lg');document.querySelector('header.app').appendChild(b);if(l)l.remove();
+  document.querySelectorAll('#sideNav .side-item').forEach(x=>x.insertAdjacentHTML('afterbegin',svg(IC[x.dataset.side]||IC.doc,19)));
+});
+
+run('ภาพรวม',()=>{
+  const row=$('#dashFilterRow'),sel=$('#dashRangeFilter'),seg=mk('div','ez-seg'),re=mk('button','ez-ib',svg(IC.re));
+  seg.setAttribute('role','group');seg.setAttribute('aria-label','Period');re.type='button';re.title='Refresh Data';re.setAttribute('aria-label','Refresh Data');re.onclick=()=>$('#dashRefresh').click();
+  const paint=()=>[...seg.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sel.value));
+  [...sel.options].forEach(o=>{const b=mk('button','',o.value+' days');b.type='button';b.dataset.v=o.value;b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));paint();};seg.appendChild(b);});
+  sel.addEventListener('change',paint);row.append(seg,re);
+  const two=mk('div','ez-two'),pc=$('#progCard');pc.before(two);two.append(pc,$('#dailyCard'));pc.querySelector('.dc-head b').textContent='By project';
+  const more=mk('button','td-link ez-more','Show all projects'),ch=$('#progChart');more.type='button';more.hidden=true;ch.after(more);
+  more.onclick=()=>{const a=ch.classList.toggle('all');more.textContent=a?'Show fewer':'Show all projects';more.setAttribute('aria-expanded',a);};
+  function kpi(){
+    paint();const K=$('#kpiRow'),old=[...K.querySelectorAll('.kpi .k-num')].map(x=>x.textContent);
+    if(old.length>=3)K.dataset.v=old.slice(0,3).join('|');const v=(K.dataset.v||'0|0|0').split('|');
+    const role=(AUTH.user&&AUTH.user.role)||'',mine=role==='leader'?(AUTH.user.project||'').split(',').map(p=>p.trim()).filter(Boolean):[],pk=$('#dashMainFilter').value;
+    const L=progressCache.filter(p=>(!pk||pk==='__all'||p.project===pk)&&(!mine.length||mine.includes(p.project))),t=L.reduce((a,p)=>a+(+p.total||0),0),d=L.reduce((a,p)=>a+(+p.done||0),0),c=t?Math.round(d/t*100):0;
+    K.innerHTML='<div class="ez-k ez-hero"><span class="t">Recorded so far</span><div><b>'+F(d)+'</b><span class="of">of '+F(t)+' · '+F(Math.max(0,t-d))+' left</span></div><div class="pc">'+(t?c+'%':'—')+'</div><i><u style="width:'+Math.min(100,c)+'%"></u></i></div>'
+      +[['All records',v[0]],['Today',v[1]],['Last 7 days',v[2]]].map(x=>'<div class="ez-k"><span>'+x[0]+'</span><b>'+F(x[1])+'</b></div>').join('');
+    more.hidden=ch.children.length<9;pc.style.display=L.length?'':'none';
+  }
+  const rd=renderDashboard;renderDashboard=function(){rd.apply(this,arguments);run('ตัวเลขภาพรวม',kpi);};
+  const rp=renderProgress;renderProgress=function(){rp.apply(this,arguments);run('ตัวเลขภาพรวม',kpi);};
+  kpi();
+});
+
+const lbl=s=>document.querySelectorAll(s+' td[data-label]').forEach(d=>{if(d.dataset.label)d.dataset.t=_tx(d.dataset.label);});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cm-seg button,.ez-seg button');if(b){const s=b.parentElement;s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2;}});
+const act=root=>root.querySelectorAll('button').forEach(b=>{const t=b.textContent.trim();if(t!=='✎'&&t!=='🗑')return;const d=t==='🗑';b.innerHTML=svg(d?IC.bin:IC.pen);b.classList.add('ez-act');if(d)b.classList.add('del');if(!b.title)b.title=_tx(d?'Delete':'Edit');if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.title);});
+run('รายการ',()=>{
+  const fmt=()=>['#savedPill','#masterPill'].forEach(s=>{const e=$(s);if(e&&/^\d{4,}$/.test(e.textContent))e.textContent=F(e.textContent);});
+  ['#savedPill','#masterPill'].forEach(s=>new MutationObserver(fmt).observe($(s),{childList:true,characterData:true,subtree:true}));fmt();
+  const rs=renderSaved;renderSaved=function(){rs.apply(this,arguments);run('รายการ',()=>{fmt();document.querySelectorAll('#savedGrid .thumb').forEach(t=>{if(/url\((""|'')?\)/.test(t.getAttribute('style')||'')&&!t.querySelector('.ez-noimg'))t.appendChild(mk('span','ez-noimg',svg(IC.img,26)));});});};
+  const rm=renderMaster;renderMaster=function(){rm.apply(this,arguments);run('ทะเบียน',()=>{fmt();act($('#masterBody'));lbl('#masterBody');});};
+});
+
+/* ผู้ใช้และสิทธิ์ */
+let ob=null;   // ตัวแปลไทย → อังกฤษ (ด้านล่าง)
+const ROLE={manager:'Manager',leader:'Team Lead',inspector:'Inspector',observer:'Observer',admin:'Administrator'};
+run('ผู้ใช้',()=>{
+  const ru=renderUsers;renderUsers=function(){ru.apply(this,arguments);run('ผู้ใช้',()=>{act($('#usersBody'));roles();lbl('#usersBody');});};
+  function roles(){document.querySelectorAll('#usersBody .role-badge').forEach(b=>{const r=b.dataset.r||(b.dataset.r=b.textContent.trim());b.textContent=ROLE[r]?_tx(ROLE[r]):r;b.title=r;});
+    document.querySelectorAll('#usersBody .status-dot').forEach(d=>{const td=d.parentElement,on=d.classList.contains('active');td.lastChild.data=_tx(on?'Can sign in':'Turned off');});}
+  const sl=setLang;setLang=function(l){run('ภาษา',()=>{if(ob)ob.disconnect();if(l==='th')walk(document.body,true);});sl.apply(this,arguments);run('ภาษา',()=>{roles();lbl('#masterBody');lbl('#usersBody');lang();});};
+  renderPagePermUI=function(){
+    const box=$('#pagePermContainer');if(!box)return;const pages=Object.keys(PAGE_LABELS),R=['manager','leader','inspector','observer'];
+    box.innerHTML='<p class="ez-note">Admin always sees everything. Turn on what each role can use, then save.</p><div class="ez-p">'+R.map(r=>'<section data-r="'+r+'"><h4><span>'+ROLE[r]+'</span><small></small></h4><em>'+r+'</em>'+pages.map(p=>'<label class="ez-sw"><span>'+esc(PAGE_LABELS[p])+'</span><input type="checkbox" class="perm-chk" role="switch" data-role="'+r+'" data-page="'+p+'"'+((_pagePerms[r]||[]).includes(p)?' checked':'')+'></label>').join('')+'</section>').join('')+'</div><div class="ez-save" hidden><span></span><button type="button" class="btn btn-soft" data-ez-x>Discard</button><button type="button" class="btn btn-primary" id="savePagePermsBtn">Save</button></div>';
+    const bar=box.querySelector('.ez-save'),upd=()=>{let n=0;box.querySelectorAll('.perm-chk').forEach(c=>{if(c.checked!==c.defaultChecked)n++;});bar.hidden=!n;bar.firstChild.textContent=n+(n===1?' change':' changes');box.querySelectorAll('section').forEach(s=>{s.querySelector('small').textContent=s.querySelectorAll('.perm-chk:checked').length+' of '+pages.length+' on';});};
+    box.onchange=upd;box.querySelector('[data-ez-x]').onclick=()=>{box.querySelectorAll('.perm-chk').forEach(c=>{c.checked=c.defaultChecked;});upd();};
+    $('#savePagePermsBtn').addEventListener('click',async()=>{const was=_pagePerms;await savePagePerms();if(_pagePerms!==was)renderPagePermUI();else $('#savePagePermsBtn').textContent='Save';});upd();
+  };
+  const cb=$('#nuUser').closest('.card-b'),g=mk('div','ez-form'),h=cb.querySelector('.card-h');[...cb.children].forEach(x=>{if(x!==h&&x.id!=='nuAdd')g.appendChild(x);});h.after(g);$('#nuProjectChips').classList.add('w');$('#nuProject').closest('.field').classList.add('w');
+  if($('#pagePermContainer .perm-chk'))renderPagePermUI();
+});
+
+/* CMMS: ชื่อแท็บสั้น ตารางอ่านง่าย */
+const SHORT={'กำหนดค่าเครื่องจักรอุปกรณ์':'อุปกรณ์','ระบบควบคุมบัญชีของ':'อะไหล่','การวางแผนและจัดตารางงาน':'แผน PM','ระบบควบคุมใบสั่งงาน':'แจ้งซ่อมและใบงาน','รายงานผู้บริหาร':'สรุปผู้บริหาร','งานคลังอะไหล่และเครื่องมือ':'คลังอะไหล่และเครื่องมือ','งานผู้ดูแลข้อมูลระบบ CMMS':'ดูแลข้อมูล CMMS'};
+const short=n=>document.querySelectorAll(n+' .tab').forEach(b=>{const t=b.textContent.trim();if(SHORT[t]){b.title=t;b.textContent=SHORT[t];}});
+const MTH='ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค.'.split(','),MEN='Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec'.split(',');
+const ST={complete:['g','เสร็จแล้ว','Complete'],active:['b','กำลังทำ','Active'],waiting:['y','รอดำเนินการ','Waiting'],hold:['y','พักงาน','On hold'],cancel:['','ยกเลิก','Cancelled']};
+const TY={claim:['งานเคลม','Claim'],corrective:['งานซ่อม','Corrective'],preventive:['งานตามแผน','Preventive'],'repair r&d':['ซ่อมภายใน','Repair R&D'],'repair outsource':['ส่งซ่อมภายนอก','Repair Outsource']};
+function cell(td,k,v){   // แสดงผลอย่างเดียว ค่าจริงอยู่ใน title
+  const th=LANG==='th',l=v.toLowerCase();let m;
+  if((m=v.match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/))){td.innerHTML='<span class="ez-d">'+ +m[3]+' '+(th?MTH:MEN)[m[2]-1]+' '+(th?String(+m[1]+543).slice(2):m[1])+(m[4]?'<small>'+m[4]+'</small>':'')+'</span>';td.title=v;}
+  else if(k==='status'&&ST[l]){const s=ST[l];td.innerHTML='<span class="ez-s '+s[0]+'">'+s[th?1:2]+'</span>';td.title=v;}
+  else if(k==='wtype'&&TY[l]){td.textContent=TY[l][th?0:1];td.title=v;}
+  else if(k==='priority'&&(m=v.match(/^\d+\.\s*(.+)/))){td.innerHTML=/ด่วน/.test(v)?'<span class="ez-s r">'+esc(th?m[1]:'Urgent')+'</span>':esc(th?m[1]:({'ปกติ':'Normal'})[m[1]]||m[1]);td.title=v;}
+  else if(k==='active'&&/^[yn]$/i.test(v)){const y=/y/i.test(v);td.innerHTML='<span class="ez-s '+(y?'g':'')+'">'+(th?(y?'ใช้งาน':'เลิกใช้'):(y?'In use':'Retired'))+'</span>';td.title=v;}
+  else if(v.length>46){const s=mk('span','ez-t');s.textContent=v;td.replaceChildren(s);td.title=v;}
+}
+function dress(tb,k){
+  const C=CM_COLS[k],R=[...tb.rows];if(!C||!R.length)return;
+  if(R.length===1&&R[0].cells.length===1){const c=R[0].cells[0];if(/กำลังโหลด/.test(c.textContent)&&!tb.querySelector('.ez-sk'))tb.innerHTML='<tr><td colspan="'+c.colSpan+'" class="cm-msg" style="text-align:left" role="status" aria-label="กำลังโหลด">'+'x'.repeat(9).split('').map((_,i)=>'<div style="display:flex;gap:24px;padding:13px 6px">'+[12,18,34,14].map(w=>'<span class="ez-sk" style="width:'+(w+(i%3)*2)+'%"></span>').join('')+'</div>').join('')+'</td></tr>';return;}
+  R.forEach(r=>{const o=r.cells.length-C.length;if(o<0)return;C.forEach((c,i)=>{const td=r.cells[i+o];if(td.dataset.k)return;const v=td.textContent;td.dataset.k=c[0];td.dataset.v=v;td.dataset.l=c[1];if(!v.trim()){td.classList.add('ez-0');return;}if(i===0)td.classList.add('ez-c');else if(/^(equip|install|wo|reqNo|wtype|by|recvBy|project|code|part)$/.test(c[0])&&v.length<30)td.style.whiteSpace='nowrap';cell(td,c[0],v);});});
+}
+const watch=k=>{const tb=$('#cm-b-'+k);if(!tb)return;new MutationObserver(()=>run('ตาราง',()=>dress(tb,k))).observe(tb,{childList:true});dress(tb,k);};
+run('CMMS',()=>{
+  const cb=cmBuild;cmBuild=function(){if(CMS.built)return;cb.apply(this,arguments);run('CMMS',()=>{short('#cmTabs');Object.keys(CM_COLS).forEach(watch);
+    document.querySelectorAll('.cm-q').forEach(q=>{const n=CM_SUBS.find(x=>x.k===q.dataset.k);if(n)q.placeholder='ค้นหา'+n.n;});});};
+  const dh=cmDashHtml;cmDashHtml=function(k,d){let h=dh.apply(this,arguments);if(d.kpi&&d.kpi.open)h=h.replace(/<div class="is-kpi">(?=<span>ค้างดำเนินการ)/,'<div class="is-kpi ez-w">');return h;};
+});
+
+/* งานภายใน OMA: หน้าที่ยังไม่มีข้อมูล แสดงวิธีทำงานจาก Handover Checklist เลย */
+run('OMA',()=>{
+  const op=omOpenTask;omOpenTask=function(c){op.apply(this,arguments);run('OMA',()=>{const p=$('#panel-'+omId(c));if(p)p.querySelectorAll('.om-card').forEach(x=>{const r=x.querySelector('.om-ref');if(r&&x.querySelector('.om-empty')){r.open=true;x.classList.add('ez-ref');}});size();});};
+  const og=omOpenGroup;omOpenGroup=function(){og.apply(this,arguments);run('OMA',()=>{short('#omaTabs');size();});};
+  $('#omaSub').addEventListener('click',e=>{if(innerWidth<1180&&e.target.closest('.oma-chip')){const p=document.querySelector('.panel.active');if(p)p.scrollIntoView({block:'start'});}});   // จอเล็ก: เลือกแล้วเลื่อนไปที่รายละเอียด
+  const size=()=>document.documentElement.style.setProperty('--ez-oh',($('#omaSub').offsetHeight||0)+'px');
+  const s=$('#omaSub'),f=()=>document.body.classList.toggle('ez-oma',!s.classList.contains('nav-off'));new MutationObserver(f).observe(s,{attributes:true,attributeFilter:['class']});f();
+});
+
+/* ข้อความที่ต้นฉบับเป็นไทย → อังกฤษ เมื่อเลือก EN (ไม่แตะข้อมูลในตาราง) */
+const EN={};`พับเมนูด้านข้าง|Collapse menu
+เปิดเมนูด้านข้าง|Open menu
+คำสั่งเพิ่มเติม|More actions
+Project ก→ฮ|Project A→Z
+Project ฮ→ก|Project Z→A
+การจัดการงานภายใน OMA|OMA internal work
+งานธุรการ|Administration
+คลังอะไหล่และเครื่องมือ|Parts and tools
+ดูแลข้อมูล CMMS|CMMS data care
+งานคลังอะไหล่และเครื่องมือ|Parts and tools
+งานผู้ดูแลข้อมูลระบบ CMMS|CMMS data care
+ค้นหางาน เช่น ใบงาน, CMMS, PR|Search tasks, e.g. CMMS, PR
+ค้นหางาน|Search tasks
+ไม่พบงานที่ตรงกับคำค้น|No matching task
+บันทึกในระบบ ERP|Record in ERP
+อัปเดตข้อมูลในระบบ|Update systems
+สิทธิ์การใช้งาน ERP|ERP access
+งาน ISO|ISO work
+ส่งซ่อม / เคลมอะไหล่และเครื่องมือเสีย|Repair / claim faulty parts and tools
+ตัดจำหน่าย / ส่งคืน|Write-off / return
+ควบคุมสต็อก|Stock control
+รายงาน|Reports
+ข้อมูลหลักในระบบ CMMS|CMMS master data
+PR ระบบ CMMS|CMMS PR
+หัวข้อ|Topic
+รหัสใน Handover Checklist|Handover Checklist code
+ความถี่|How often
+ช่วงเวลา / เงื่อนไข|When
+ระบบ / เครื่องมือ|System / tool
+ผู้เกี่ยวข้อง|People involved
+ผู้รับมอบงาน|Assigned to
+เมื่อมีรายการ|When needed
+เมื่อมีการเปลี่ยนแปลง|When something changes
+อุปกรณ์|Equipment
+อะไหล่|Parts
+แผน PM|PM plan
+แจ้งซ่อมและใบงาน|Requests and work orders
+สรุปผู้บริหาร|Management summary
+รายการอุปกรณ์|Equipment list
+ดาวน์โหลด|Download
+นำเข้า|Import
+อุปกรณ์ทั้งหมด|All equipment
+ดำเนินงานอยู่|In use
+กราฟและสัดส่วน|Charts
+รูป|Photo
++ รูป|+ Photo
+เครื่องจักรอุปกรณ์|Equipment
+ลักษณะ|Description
+โครงการ|Project
+ดำเนินงาน|Status
+แบบหรือรุ่น|Model
+หมายเลขเครื่อง|Serial no.
+เลขทะเบียน|Register no.
+วันที่ลงทะเบียน|Registered
+ผู้ผลิต|Maker
+ฝ่าย|Department
+สิ้นสุดอายุใช้งาน|End of life
+ปีที่ลงทะเบียน|Year registered
+พื้นที่|Area
+รับแจ้งโดย|Received by
+หน่วยงาน|Section
+กลุ่มอุปกรณ์|Equipment group
+วันเริ่ม|Start
+วันที่เริ่ม|Start
+ก่อนหน้า|Previous
+ถัดไป|Next
+ข้อมูล CMMS|CMMS data
+กำหนดค่าเครื่องจักรอุปกรณ์|Equipment setup
+ระบบควบคุมบัญชีของ|Inventory control
+การวางแผนและจัดตารางงาน|Planning and scheduling
+ระบบควบคุมใบสั่งงาน|Work order control
+ระบบใบแจ้งซ่อม|Repair requests
+ระบบขออนุมัติซื้อ|Purchase requests
+ตรวจสอบระบบการทำงาน|System check
+กำหนดคุณสมบัติของระบบ|System settings
+บริหารระบบ|Administration
+รายงานผู้บริหาร|Management report
+ดาวน์โหลด Excel|Download Excel
+นำเข้า Excel|Import Excel
+ค้นหารายการอุปกรณ์|Search equipment
+ค้นหารายการอะไหล่|Search parts
+ค้นหาตารางงาน PM|Search PM plan
+ค้นหาใบแจ้งซ่อม|Search repair requests
+ค้นหาใบสั่งงาน|Search work orders
+รายการอะไหล่|Parts list
+อะไหล่ที่ใช้|Parts used
+ใบส่งอุปกรณ์|Delivery notes
+ชื่ออะไหล่|Part name
+กลุ่ม|Group
+กลุ่มงาน|Work group
+คลังสินค้า|Warehouse
+ที่จัดเก็บ|Location
+การเคลื่อนไหว|Movement
+รหัสบัญชี|Account code
+จำแนกกลุ่ม|Class
+ราคา/หน่วย|Unit price
+หน่วย|Unit
+คงเหลือ|In stock
+ค้างส่ง|Back order
+มูลค่าคงเหลือ (บาท)|Stock value (THB)
+คงเหลือ 0|Out of stock
+ชั่วโมง|Hours
+ยังไม่มีข้อมูล — กด "นำเข้า" เพื่อเริ่มต้น|No data yet. Press Import to start.
+ไม่พบรายการ|Nothing found
+กำลังโหลด...|Loading...
+กำลังโหลด|Loading
+ตรวจความครบ|Check completeness
+มุมมอง|View
+ตั้งแต่|From
+ถึง|To
+ประเภทอะไหล่|Part type
+ผู้เบิก|Requested by
+ค้นหา|Search
+ทั้งหมด|All
+ปีนี้|This year
+12 เดือนล่าสุด|Last 12 months
+3 เดือนล่าสุด|Last 3 months
+เดือนนี้|This month
+ล้างตัวกรอง|Clear filters
+ล้างทั้งหมด|Clear all
+รีเฟรชข้อมูล|Refresh
+ส่งสรุปให้หัวหน้า|Send summary to manager
+มูลค่า (฿)|Value (฿)
+จำนวน|Quantity
+ชนิดอะไหล่|Part types
+รายวัน|Daily
+รายเดือน|Monthly
+รายปี|Yearly
+ไม่มีข้อมูลในช่วงที่เลือก|No data for this period
+สัดส่วนมูลค่า|Value share
+ไม่มีข้อมูล|No data
+ผู้เบิก × อะไหล่ (฿)|Requester × part (฿)
+วันที่ ▼|Date ▼
+วันที่|Date
+ใบเบิก|Requisition
+รหัส|Code
+ประเภท|Type
+ใบสั่งงาน|Work orders
+มูลค่า|Value
+ไม่มีรายการ|No items
+ชื่อ / รหัส / S/N / ใบเบิก / ใบสั่งงาน / จุดติดตั้ง|Name / code / S/N / requisition / work order / site
+ดึงข้อมูลล่าสุดจากชีต|Get the latest data from the sheet
+ประเภทใบส่ง|Note type
+เลขที่ใบส่งอุปกรณ์ (ออกอัตโนมัติ)|Delivery note no. (automatic)
+ส่ง (ผู้รับ) — เลือกจากรายการหรือพิมพ์ใหม่|Deliver to — pick or type
+ที่อยู่|Address
+โทรศัพท์|Phone
+ชื่อผู้ติดต่อ|Contact name
+อ้างอิง (เช่น Claim, เลขใบ LN26-xxx)|Reference (e.g. Claim, LN26-xxx)
+ชื่อโครงการ (ไม่มีในรายการ — พิมพ์เอง)|Project name (type it if not listed)
+เลขที่โครงการ|Project no.
+หมายเหตุ (เลข WO เช่น RO26-00001, CL26-00001 หรือ "ครุภัณฑ์คืนลูกค้า")|Notes (WO no. such as RO26-00001, or "returned customer asset")
+รายการ (Description)|Description
+หมายเลขเครื่อง (S/N)|Serial no. (S/N)
+ข้อมูลเพิ่มเติม|More information
++ เพิ่มแถว|+ Add row
+นำเข้ารายการจาก Excel|Import items from Excel
+ผู้ส่งอุปกรณ์|Sent by
+ผู้อนุมัติ|Approved by
+บันทึก (ออกเลขที่)|Save (issue number)
+พิมพ์ / PDF|Print / PDF
+ล้างฟอร์ม / ใบใหม่|Clear / new note
+เลขที่|No.
+ผู้รับ|Recipient
+หมายเหตุ|Notes
+รายการ|Items
+ยังไม่มีใบส่ง|No delivery notes yet
+เช่น RO26-001|e.g. RO26-001
+ค้นหา เลขที่ / ผู้รับ / WO|Search no. / recipient / WO
+ค้นหาใบส่ง|Search delivery notes
+เคลมสินค้า (CL)|Claim (CL)
+ซ่อมภายใน R&D (RF)|In-house repair R&D (RF)
+คืนลูกค้า (ครุภัณฑ์)|Return to customer (asset)
+ส่งภายใน / สำรอง|Internal / spare
+อื่น ๆ|Other
+— เลือกโครงการ —|— Select project —
+ตารางงาน PM|PM plan
+งาน PM|PM jobs
+ค้างดำเนินการ|Open
+เสร็จแล้ว|Done
+ปิดแล้ว|Closed
+เดือนที่แจ้ง/เริ่มงาน|Month reported / started
+สถานะ|Status
+เลขที่ใบสั่งงาน|Work order no.
+วันที่ควรเริ่มงาน|Due to start
+วันสิ้นสุด|Due to end
+ประเภทงาน|Work type
+ใบงาน|Work order
+ใบแจ้งซ่อม|Repair requests
+ความสำคัญ|Priority
+3. ปกติ|3. Normal
+2. ด่วน|2. Urgent
+(ว่าง)|(blank)
+เลขที่คำร้อง|Request no.
+วันที่แจ้ง|Reported
+ผู้แจ้งซ่อม|Reported by
+ผู้แจ้ง|Reported by
+การติดตั้ง|Installation
+วันที่รับแจ้ง|Received
+รายละเอียดการแจ้งซ่อม|Problem reported
+ผู้ปฏิบัติงาน|Technician
+สาเหตุ|Cause
+การแก้ไขปัญหา|Fix
+การแก้ไข|Fix
+รายละเอียดการพัก/ยกเลิก|Hold / cancel details
+วันที่เสร็จสิ้น|Finished
+วันที่เสร็จ|Finished
+พนักงาน|Staff
+ปริมาณงาน|Workload
+เคลมและส่งซ่อม|Claims and repairs
+ทุกประเภท|All types
+งานตามแผน (PM)|Planned (PM)
+งานซ่อม (CM)|Repair (CM)
+งานเคลม (CL)|Claim (CL)
+ซ่อมภายใน (RF)|In-house (RF)
+ส่งซ่อมภายนอก (RO)|Outside repair (RO)
+งานอื่น|Other
+ใบงานในช่วงนี้|Work orders in period
+ค้างอยู่ตอนนี้|Open now
+ค้างอยู่|Open
+ค้างเกิน 30 วัน|Open over 30 days
+แจ้งแล้วยังไม่เปิดใบงาน|Reported, no work order
+ปิดงานซ่อมเฉลี่ย|Average repair time
+ตั้งแต่แจ้งจนเสร็จ|From report to finish
+ปริมาณงานแต่ละโครงการ|Workload by project
+ปริมาณงานของโครงการ|Project workload
+ยังไม่ระบุโครงการ|No project set
+อุปกรณ์ที่เสียซ้ำ|Repeat failures
+งานซ่อม (CM) ในช่วงนี้|Repairs (CM) in period
+เรื่องที่ควรดู|Needs attention
+กดดูรายการ เก่าสุดขึ้นก่อน|Open the list, oldest first
+กดดูรายการ|Open the list
+งานค้างนานแค่ไหน|How long jobs have been open
+ณ วันนี้|As of today
+ไม่เกิน 7 วัน|Up to 7 days
+8–30 วัน|8–30 days
+31–90 วัน|31–90 days
+เกิน 90 วัน|Over 90 days
+ใบงานรายเดือน|Work orders by month
+ช่วงเวลา|Period
+ประเภทใบงาน|Work order type
+ทุกโครงการ|All projects
+ทุกสถานะ|All statuses
+รายละเอียด|Details
+ค้นหาเลขใบงาน อุปกรณ์ อาการ หรือชื่อช่าง|Search work order, equipment, problem or technician
+ค้นหาเลขใบแจ้ง เลขใบงาน สถานที่ หรืออาการ|Search request, work order, place or problem
+ค้นหาเลขใบงาน เลข RV ผู้ขาย หรืออุปกรณ์|Search work order, RV no., vendor or equipment
+ใบแจ้งซ่อมในช่วงนี้|Requests in period
+เปิดใบงานแล้ว|Work order opened
+ยังไม่เปิดใบงาน|No work order yet
+ปิดหรือยกเลิก|Closed or cancelled
+ปิดโดยไม่มีใบงาน|Closed without a work order
+ไม่ได้เปิดใบงาน|No work order
+ใบแจ้งซ่อมกลายเป็นใบงานอะไร|What requests became
+นับจากใบงานแรกที่เปิด|By the first work order opened
+สถานที่|Place
+อาการที่แจ้ง|Problem
+ใบงานที่เปิด|Work order
+ค้างอยู่ที่ผู้ขาย|With vendors
+ปิดแล้วในช่วงนี้|Closed in period
+นับตามวันที่เสร็จ|By finish date
+ใช้เวลาเฉลี่ย|Average time
+ของค้างอยู่ที่ใคร|Who has the items
+ผู้ขาย|Vendor
+นานสุด|Longest
+ยังไม่มีใบที่ปิดในช่วงนี้|None closed in this period
+ยังไม่ระบุผู้ขาย|No vendor set
+ล้างตัวกรองผู้ขาย|Clear vendor filter
+เปิดใบงาน|Open work order
+ยกเลิก|Cancel
+พักงาน|On hold
+กำลังทำ|Active
+เสร็จในวันเดียว|Finished same day
+ไม่มีของค้าง|Nothing outstanding
+ไม่มีของค้างที่ผู้ขาย|Nothing with vendors
+ไม่มีงานค้าง|No open jobs
+ไม่มีอุปกรณ์ที่เสียซ้ำในช่วงนี้|No repeat failures in this period
+ไม่มีเรื่องที่ต้องตามตอนนี้|Nothing needs attention now
+ไม่มีใบงานในช่วงนี้|No work orders in this period
+ไม่มีใบแจ้งซ่อมในช่วงนี้|No requests in this period
+ไม่พบรายการ ลองเปลี่ยนคำค้นหรือช่วงเวลา|Nothing found. Try another search or period.
+ไม่พบใบงานในระบบ|Work order not found
+โหลดข้อมูลไม่สำเร็จ|Could not load the data
+ไม่มีข้อมูลให้ดาวน์โหลด|Nothing to download
+กำลังเตรียมไฟล์...|Preparing the file...
+ดาวน์โหลดแล้ว|Downloaded
+ดาวน์โหลดไม่สำเร็จ|Download failed
+กำลังโหลด... ครั้งแรกอาจใช้เวลาสักครู่|Loading... The first time can take a moment.
+เลือกโครงการ|Select projects
+นำเข้ารายการอุปกรณ์|Import equipment
+นำเข้ารายการอะไหล่|Import parts
+นำเข้าตารางงาน PM|Import PM plan
+นำเข้าใบแจ้งซ่อม|Import repair requests
+นำเข้าใบสั่งงาน|Import work orders
+เลือกไฟล์ Excel|Choose an Excel file
+ปิด|Close
+หน้านี้ยังว่างอยู่ รอรายละเอียดการทำงาน|This page is empty for now
+แสดงคอลัมน์ว่าง|Show empty columns`.split('\n').forEach(l=>{const i=l.indexOf('|');EN[l.slice(0,i)]=l.slice(i+1);});
+const MI=t=>t.replace(/(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/g,m=>MEN[MTH.indexOf(m)]);
+const pl=(n,a,b)=>n+' '+(n==='1'?a:b||a+'s'),N='([\\d,.]+)',X=(p,f)=>[new RegExp('^'+p.replace(/#/g,N)+'$'),f];
+const ENR=[X('ทั้งหมด # รายการ',m=>pl(m[1],'item')+' in total'),X('# จาก # รายการ',m=>m[1]+' of '+m[2]+' items'),X('หน้า # / #',m=>'Page '+m[1]+' of '+m[2]),X('หน้า # / # · # รายการ',m=>'Page '+m[1]+' of '+m[2]+' · '+pl(m[3],'item')),
+  X('(แสดง|ซ่อน)คอลัมน์ว่าง \\(#\\)',m=>(m[1]==='แสดง'?'Show':'Hide')+' empty columns ('+m[2]+')'),X('หน้าที่ยังว่าง #',m=>'Empty pages '+m[1]),X('# ใบ',m=>pl(m[1],'order')),X('# วัน',m=>pl(m[1],'day')),X('# ราย',m=>pl(m[1],'vendor')),X('# รายการ · # ใบเบิก',m=>pl(m[1],'item')+' · '+pl(m[2],'requisition')),
+  X('ข้อมูลถึง (.+)',m=>'Data to '+MI(m[1])),X('เฉลี่ย # ใบต่อเดือน',m=>'Average '+m[1]+' a month'),X('# จาก # ใบ',m=>m[1]+' of '+m[2]+' orders'),X('พักงานไว้ # ใบ',m=>m[1]+' on hold'),X('#% ของงานค้าง',m=>m[1]+'% of open jobs'),X('#% ของที่ค้าง',m=>m[1]+'% of outstanding'),X('#% ของที่แจ้ง',m=>m[1]+'% of requests'),
+  X('เกิน # วัน # ใบ',m=>m[2]+' over '+m[1]+' days'),X('ณ วันนี้ · เกิน # วัน # ใบ',m=>'Today · '+m[2]+' over '+m[1]+' days'),X('(.+) · # ครั้ง',m=>m[1]+' · '+pl(m[2],'time')),X('(.+) · ล่าสุด (.+)',m=>m[1]+' · latest '+MI(m[2])),
+  X('(.+) มีงานค้างเกิน # วัน # ใบ',m=>m[1]+': '+pl(m[3],'job')+' open over '+m[2]+' days'),X('(.+) แจ้งซ่อมเกิน # วันแล้วยังไม่เปิดใบงาน # ใบ',m=>m[1]+': '+pl(m[3],'request')+' over '+m[2]+' days with no work order'),X('(.+) งานซ่อมเพิ่มขึ้น #%',m=>m[1]+': repairs up '+m[2]+'%'),
+  X('(.+) (\\d{4}) มี # ใบ เทียบกับเฉลี่ย 3 เดือนก่อนหน้า # ใบ',m=>MI(m[1])+' '+m[2]+': '+m[3]+', against an average of '+m[4]+' in the 3 months before'),X('เฉลี่ย # วัน · ปิดแล้ว # ใบ',m=>'Average '+pl(m[1],'day')+' · '+m[2]+' closed'),X('ปิดแล้ว # ใบ',m=>m[1]+' closed'),X('# ใบ · รวมทุกช่วงเวลา เก่าสุดก่อน',m=>pl(m[1],'order')+' · all periods, oldest first'),
+  X('ปี (\\d{4})',m=>'Year '+m[1]),X('ประวัติใบส่งที่ออกแล้ว \\(#\\)',m=>'Issued delivery notes ('+m[1]+')'),[/^(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)( '?\d\d| \d{4})?$/,m=>MI(m[1])+(/^ \d\d$/.test(m[2]||'')?' '+(+m[2]+1957):(m[2]||''))],
+  [/^((ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.) \d{4}): ([\d,]+) ใบ$/,m=>MI(m[1])+': '+m[3]+' orders'],[/^(.+\((?:PM|CM|CL|RF|RO)\)) ([\d,]+)$/,m=>(EN[m[1]]||m[1])+' '+m[2]],X('เพิ่มรายการจากใบสั่งงาน — (.+)',()=>'Add items from a work order — type the WO no. and pick it')];
+const TH0=new WeakMap();
+function tr(t){if(EN[t])return EN[t];if(t.includes('\n'))return t.split('\n').map(x=>tr(x.trim())||x).join('\n');for(const[r,f]of ENR){const m=t.match(r);if(m)return f(m);}}
+function node(n){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest('.rrow,[data-raw]'))return;const c=n.data,t=c.trim();if(!t||!/[\u0E00-\u0E7F]/.test(t))return;const d=p.closest('td:not(.cm-msg):not(.cm-act):not(.cm-img)');if(d&&!d.closest('#wr'))return;const r=d?EN[t]:tr(t);if(r){const o=c.replace(t,()=>r);TH0.set(n,[c,o]);n.data=o;}}
+const AT=['placeholder','title','aria-label'];
+function att(e){AT.forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(!v||!/[\u0E00-\u0E7F]/.test(v))return;const r=tr(v.trim());if(r){(e.__ez||(e.__ez={}))[a]=[v,r];e.setAttribute(a,r);}});}
+function walk(root,back){
+  if(root.nodeType===3){if(!back)node(root);return;}if(root.nodeType!==1)return;const w=document.createTreeWalker(root,5);let n=root;
+  do{if(n.nodeType===3){if(back){const s=TH0.get(n);if(s){if(n.data===s[1])n.data=s[0];TH0.delete(n);}}else node(n);}
+    else if(back){if(n.__ez){for(const a in n.__ez)if(n.getAttribute(a)===n.__ez[a][1])n.setAttribute(a,n.__ez[a][0]);n.__ez=null;}}else att(n);}while((n=w.nextNode()));
+}
+function lang(){
+  if(ob)ob.disconnect();
+  if(LANG==='th')walk(document.body,true);
+  else{walk(document.body);ob=ob||new MutationObserver(ms=>{ob.disconnect();try{ms.forEach(m=>{if(m.type==='characterData')node(m.target);else if(m.type==='attributes')att(m.target);else m.addedNodes.forEach(x=>walk(x));});}finally{see();}});see();}
+  document.querySelectorAll('.cm-sec .cm-tbl td[data-k]').forEach(td=>{if(td.dataset.v)cell(td,td.dataset.k,td.dataset.v);td.dataset.l=(LANG==='en'&&EN[(CM_LBL[td.dataset.k]||'')])||CM_LBL[td.dataset.k]||td.dataset.l;});
+}
+const CM_LBL={};Object.values(CM_COLS).forEach(C=>C.forEach(c=>{CM_LBL[c[0]]=c[1];}));
+const see=()=>ob.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+i18nObserve(false);i18nRevert();setLang(LANG,false);   // คำที่แปลไปก่อนหน้านี้ เปลี่ยนเป็นคำชุดใหม่
+document.addEventListener('DOMContentLoaded',()=>run('ภาษา',lang));
 })();
 </script>
 
