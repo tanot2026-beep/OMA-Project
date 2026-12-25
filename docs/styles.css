@@ -714,7 +714,6 @@ input:disabled,textarea:disabled,select:disabled{color:var(--ink-soft);-webkit-t
 :root:not([data-theme="dark"]) .prog-c .v[style*="var(--accent)"]{color:var(--accent-deep) !important}
 .role-badge.role-inspector{color:#146C37}
 
-</style>
 
 /* ─── Phase 10: header ไม่ติดบนมือถือ + ไอคอนโหมดมืดเข้มขึ้น ─── */
 :root[data-theme="dark"] .icon-toggle-btn{color:#ffffff}
@@ -1148,7 +1147,6 @@ body{background:var(--bg)}
 #pageLoad.on{display:flex}
 .pl-ring{width:54px;height:54px;border-radius:50%;border:5px solid color-mix(in srgb,#D93A2B 18%,transparent);border-top-color:#D93A2B;animation:plspin .85s linear infinite}
 @keyframes plspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pl-ring{animation-duration:2.4s}}
-</style>
 
 /* Phase 36: ฟอร์ม PM / CM โครงการแผ่นป้ายทะเบียน */
 #panel-add.pl-mode .cascade .field:not(:first-child),#panel-add.pl-mode .bm-row,#panel-add.pl-mode #readingField,#panel-add.pl-mode #checksField{display:none!important}

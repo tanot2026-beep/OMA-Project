@@ -6,9 +6,11 @@ const fs = require('fs');
 const strip = s => s.replace(/^﻿/, '');
 // หาไฟล์ต้นฉบับ: โฟลเดอร์ปัจจุบันก่อน แล้วค่อยดูใน ../GAS (ชื่อ index.html หรือ index.txt)
 const pick = (...c) => { const f = c.find(p => fs.existsSync(p)); if (!f) throw new Error('ไม่พบไฟล์: ' + c.join(' หรือ ')); return f; };
-const html0 = strip(fs.readFileSync(pick('index.html', 'index.txt', '../GAS/index.html', '../GAS/index.txt'), 'utf8'));
-const style = strip(fs.readFileSync(pick('styles', '../GAS/styles'), 'utf8')).replace(/^<style>\n?/, '').replace(/<\/style>\s*$/, '');
-const script = strip(fs.readFileSync(pick('script', '../GAS/script'), 'utf8')).replace(/^<script>\n?/, '').replace(/<\/script>\s*$/, '');
+// ระบุโฟลเดอร์โค้ด Apps Script เองได้:  node build-static.js "../oma-apps-script/apps/OMA Report"
+const SRC = process.argv[2] || '../GAS';
+const html0 = strip(fs.readFileSync(pick('index.html', 'index.txt', SRC + '/index.html', SRC + '/index.txt'), 'utf8'));
+const style = strip(fs.readFileSync(pick('styles', SRC + '/styles', SRC + '/styles.txt'), 'utf8')).replace(/^<style>\n?/, '').replace(/<\/style>\s*$/, '');
+const script = strip(fs.readFileSync(pick('script', SRC + '/script', SRC + '/script.txt'), 'utf8')).replace(/^<script>\n?/, '').replace(/<\/script>\s*$/, '');
 
 // แท็ก PWA (manifest/ไอคอน/theme-color) ใส่เฉพาะเวอร์ชัน Vercel เท่านั้น — ไม่แตะ index.html ต้นฉบับที่ใช้กับ GAS Editor
 const pwaHead = `<link rel="manifest" href="manifest.json">
@@ -33,8 +35,11 @@ const ver = Date.now();
 const html = html0
   .replace('<?!= include("styles") ?>', `<link rel="stylesheet" href="styles.css?v=${ver}">`)
   .replace('<?!= include("script") ?>', `<script src="script.js?v=${ver}"></script>`)
-  .replace('</head>', pwaHead + '</head>')
-  .replace('</body>', pwaRegisterScript + '</body>');
+  // ไฟล์ย่อยอื่นๆ (workpage, theme, tidy, quick) ใส่ลงในหน้าโดยตรง
+  .replace(/<\?!= include\("([\w-]+)"\) \?>/g, (m, n) => strip(fs.readFileSync(pick(n, SRC + '/' + n, SRC + '/' + n + '.txt', SRC + '/' + n + '.html'), 'utf8')))
+  .replace('</head>', () => pwaHead + '</head>')
+  .replace(/<\/body>(?![\s\S]*<\/body>)/, () => pwaRegisterScript + '</body>');
+if (/<\?[!=]/.test(html)) throw new Error('ยังมีคำสั่งของ Apps Script ค้างอยู่ในหน้า');
 
 if (!fs.existsSync('docs')) fs.mkdirSync('docs');
 fs.writeFileSync('docs/styles.css', style);

@@ -296,7 +296,16 @@ function loadLib(k){
   });
   return _libP[k];
 }
+/* Phase 95 (ความเร็ว): BOOT = คำตอบที่ได้มาแล้วในคำขอเดียว ป้อนให้ตัวโหลดเดิมใช้แทนการยิงแยก · WRITES = จำนวนครั้งที่เขียน ใช้กันข้อมูลเก่ามาทับของที่เพิ่งบันทึก */
+let BOOT=null,WRITES=0,WRITING=0;
+const READ_ACT=/^(get|list|verifyToken$|login$|boot$|fetch|cmmsWork$|dnGet$|export|generateReport$|sendIssueSummary$|acceptPdpa$)/;
 async function api(action,payload={}){
+  if(BOOT&&BOOT[action]&&!Object.keys(payload).length)return BOOT[action];
+  if(READ_ACT.test(action))return apiSend(action,payload);
+  WRITES++;WRITING++;try{sessionStorage.setItem('oma_dirty','1');}catch(e){}
+  try{return await apiSend(action,payload);}finally{WRITING--;WRITES++;bootSoon();}
+}
+async function apiSend(action,payload){
   const ctx={device:navigator.platform||'',browser:navigator.userAgent||'',ip:_clientIP||(action==='login'?await getClientIP():''),ts:new Date().toISOString()};
   const body=JSON.stringify({action,...payload,token:AUTH.token,ctx});
   let res;
@@ -338,24 +347,56 @@ async function doLogin(){
   await afterLogin();
   if(r.warnDefaultPassword)setTimeout(()=>toast('Security warning: the admin account still uses the default password. Change it in Users now.',false),600);
 }
-function doLogout(){clearSession();try{KV.clear();CMC={};TMC={};IS.loaded=false;IS.v='';}catch(e){}$('#userChip').style.display='none';$('#logoutBtn').style.display='none';$('#authUser').value='';$('#authPass').value='';hidePdpa();showGate();}
-async function afterLogin(){
-  pageLoadStart();PL.steps=[];
-  try{await afterLoginInner();LAST_FULL_LOAD=Date.now();}finally{pageLoadDone();}
-}
-async function afterLoginInner(){
-  try{oqLoad().then(()=>oqSync(false));}catch(e){}
-  // แสดงข้อมูลที่แคชไว้ในเครื่องทันที แล้วเรียกเซิร์ฟเวอร์ทุกอย่าง "พร้อมกัน" (เดิมเรียกต่อกัน 2 รอบ ~2 วินาที/ครั้ง)
-  await loadAll();
-  const repaintMaster=async()=>{await loadMasterFromBackend();buildCombos();buildInspectorCombo();refreshDerived();renderMaster();};
-  await Promise.all([
-    checkPdpa(),plTrack('Master data',repaintMaster()),plTrack('Project settings',loadReportInfoCache()),
-    plTrack('Records',loadRecords()),plTrack('Progress',loadProgress()),loadTargets(),plTrack('Assignments',Promise.all([loadAssignments(),loadAssignStats()])),
-    ...(AUTH.user?.role==='admin' ? [loadPagePerms(),plTrack('Users',loadUsers())] : [])
-  ]);
-  try{const r0=AUTH.user?.role;if((r0==='leader'||r0==='inspector')&&!(AUTH.user?.project||'').trim())toast('No project assigned to your account yet. Please ask the administrator.',false);}catch(e){}
-  // วาดซ้ำหนึ่งรอบ เผื่อรายการ/ความคืบหน้ามาถึงก่อนข้อมูลหลัก
+function doLogout(quiet){const tk=AUTH.token;clearSession();LAST_FULL_LOAD=0;bootReset();if(quiet!==true&&tk)sessSend({t:'out',k:tk});try{KV.clear();CMC={};TMC={};IS.loaded=false;IS.v='';}catch(e){}$('#userChip').style.display='none';$('#logoutBtn').style.display='none';$('#authUser').value='';$('#authPass').value='';hidePdpa();showGate();}
+/* เปิดเว็บ: มีข้อมูลในเครื่อง → แสดงทันทีแล้วเช็กของใหม่อยู่เบื้องหลัง · ไม่มี → แสดงตัวโหลดครั้งเดียว */
+const BOOT_FN={listReportInfo:()=>loadReportInfoCache(),listMaster:()=>loadMasterFromBackend(),listRecords:()=>loadRecords(),getProgress:()=>loadProgress(),listTargets:()=>loadTargets(),listAssignments:()=>loadAssignments(),getAssignStats:()=>loadAssignStats(),getPagePerms:()=>loadPagePerms()};
+const BT={v:'',last:{},busy:null,again:false,tm:0};
+const bootKey=()=>'boot:'+((AUTH.user&&AUTH.user.username)||'');
+function bootReset(){BT.v='';BT.last={};BT.again=false;clearTimeout(BT.tm);}
+function bootSoon(){clearTimeout(BT.tm);if(LAST_FULL_LOAD)BT.tm=setTimeout(()=>bootRefresh(),15000);}   // บันทึกเสร็จสักพัก ค่อยเก็บชุดล่าสุดไว้ในเครื่อง
+async function bootFeed(parts){   // ป้อนเฉพาะส่วนที่เปลี่ยน หน้าจอจึงไม่กระพริบ
+  const ks=Object.keys(BOOT_FN).filter(k=>parts[k]&&parts[k].ok&&JSON.stringify(parts[k])!==BT.last[k]);if(!ks.length)return false;
+  ks.forEach(k=>{BT.last[k]=JSON.stringify(parts[k]);});
+  BOOT=parts;try{await Promise.all(ks.map(k=>Promise.resolve(BOOT_FN[k]()).catch(e=>console.warn(k,e))));}finally{BOOT=null;}
   try{renderSaved();updateStats();renderDashboard();}catch(e){console.warn(e);}
+  return true;
+}
+function bootRefresh(){   // คืน true เมื่อได้ข้อมูลล่าสุดแล้ว
+  if(!AUTH.token)return Promise.resolve(false);
+  if(BT.busy){BT.again=true;return BT.busy;}
+  const tk=AUTH.token,w=WRITES;
+  BT.busy=(async()=>{
+    const r=await api('boot',{v:BT.v});
+    if(AUTH.token!==tk||!r||!r.ok)return false;
+    if(r.me&&r.me.user){const o=JSON.stringify(AUTH.user);saveSession(tk,Object.assign({},AUTH.user,r.me.user));if(JSON.stringify(AUTH.user)!==o)paintUser();}
+    if(WRITING||w!==WRITES){BT.again=true;return false;}   // มีการบันทึกระหว่างรอ ชุดนี้อาจเก่ากว่า ทิ้งแล้วขอใหม่
+    LAST_FULL_LOAD=Date.now();
+    if(!r.same){await bootFeed(r.parts);BT.v=r.v;if(r.v)KV.set(bootKey(),{at:Date.now(),v:r.v,parts:r.parts});}
+    try{sessionStorage.removeItem('oma_dirty');}catch(e){}
+    return true;
+  })().catch(e=>{console.warn(e);return false;}).then(ok=>{BT.busy=null;if(BT.again){BT.again=false;clearTimeout(BT.tm);BT.tm=setTimeout(()=>bootRefresh(),1500);}return ok;});
+  return BT.busy;
+}
+async function afterLogin(){
+  try{oqLoad().then(()=>oqSync(false));}catch(e){}
+  let c=null,dirty=false;try{dirty=!!sessionStorage.getItem('oma_dirty');}catch(e){}
+  if(!dirty)c=await Promise.race([KV.get(bootKey()),new Promise(r=>setTimeout(()=>r(null),1500))]);
+  if(!(c&&c.parts&&Date.now()-c.at<8*3600e3))c=null;
+  if(!c)pageLoadStart();
+  try{
+    await loadAll();
+    if(c){await bootFeed(c.parts);BT.v=c.v;buildCombos();buildInspectorCombo();bootRefresh();}
+    else{
+      let ok=await bootRefresh();
+      if(!ok&&AUTH.token&&!LAST_FULL_LOAD)ok=await bootRefresh();
+      if(!AUTH.token)return;
+      if(!ok&&!LAST_FULL_LOAD){const o=await KV.get(bootKey());if(o&&o.parts&&AUTH.token)await bootFeed(o.parts);}   // เน็ตหลุด: ชุดล่าสุดในเครื่องดีกว่าหน้าว่าง
+      if(!ok&&!LAST_FULL_LOAD)toast('Could not load the latest data. Check your connection and try again',false);
+      buildCombos();buildInspectorCombo();
+    }
+  }finally{if(!c)pageLoadDone();}
+  checkPdpa();loadUsers();
+  try{const r0=AUTH.user?.role;if((r0==='leader'||r0==='inspector')&&!(AUTH.user?.project||'').trim())toast('No project assigned to your account yet. Please ask the administrator.',false);}catch(e){}
 }
 
 function paintUser(){
@@ -403,11 +444,10 @@ function applyRoleVisibility(){
   if(master)allowedTabs.push('master');
   const activeTabEl=document.querySelector('.tab.active');
   const activeName=activeTabEl?activeTabEl.dataset.tab:null;
-  if(allowedTabs.length&&(!activeName||!allowedTabs.includes(activeName))){
+  if(allowedTabs.length&&OMS.side==='doc'&&(!activeName||!allowedTabs.includes(activeName))){
     const t=document.querySelector(`.tab[data-tab="${allowedTabs[0]}"]`);
     if(t)t.click();
   }
-  if(users)loadUsers();
   renderSaved();
   if(master)renderMaster();
 }
@@ -2601,15 +2641,34 @@ async function initAuth(){
   const tgl=()=>$('#pdpaBanner').classList.toggle('expanded');
   $('#pdpaDetailBtn').addEventListener('click',tgl);
   $('#pdpaToggle').addEventListener('click',tgl);
-  if(loadSession()){
-    paintUser();hideGate();
-    const v=await api(ACT.verifyToken,{});
-    if(v&&v.ok){
-
-      if(v.user){ saveSession(AUTH.token,Object.assign({},AUTH.user,v.user)); paintUser(); }
-      await afterLogin();
-    }else doLogout();
-  }else showGate();
+  if(loadSession())hideGate();
+  if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));   // รอทุกส่วนของหน้าโหลดครบก่อน
+  if(!AUTH.token&&await sessAsk())hideGate();
+  if(!AUTH.token){showGate();return;}
+  paintUser();pageRestore();
+  await afterLogin();   // token หมดอายุ → api() พาออกจากระบบเอง
+}
+/* แท็บใหม่ขอใช้การล็อกอินจากแท็บที่เปิดอยู่ (ไม่เก็บลงเครื่อง: ปิดทุกแท็บแล้วต้องล็อกอินใหม่เหมือนเดิม) */
+const SESS=(()=>{try{return new BroadcastChannel('oma_sess');}catch(e){return null;}})();
+function sessSend(m){try{if(SESS)SESS.postMessage(m);}catch(e){}}
+let _sessGot=null;
+if(SESS)SESS.onmessage=e=>{const m=e.data||{};
+  if(m.t==='ask'&&AUTH.token)sessSend({t:'have',k:AUTH.token,u:AUTH.user});
+  else if(m.t==='have'&&_sessGot&&m.k&&m.u)_sessGot(m);
+  else if(m.t==='out'&&AUTH.token&&m.k===AUTH.token)doLogout(true);};
+function sessAsk(){return new Promise(res=>{if(!SESS)return res(false);
+  const end=v=>{_sessGot=null;clearTimeout(t);res(v);},t=setTimeout(()=>end(false),400);
+  _sessGot=m=>{if(AUTH.token)return end(true);saveSession(m.k,m.u);end(true);};sessSend({t:'ask'});});}
+/* จำหน้าที่เปิดอยู่ รีเฟรชแล้วกลับมาหน้าเดิม */
+const pageKey=()=>'oma_page_'+((AUTH.user&&AUTH.user.username)||'');
+function pageSave(){try{if(!AUTH.token)return;const a=document.querySelector('#mainNav .tab.active');sessionStorage.setItem(pageKey(),JSON.stringify({side:OMS.side,tab:a?a.dataset.tab:OMS.lastDoc,ct:CMS.tab}));}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tab,.side-item'))setTimeout(pageSave,0);});
+function pageRestore(){
+  try{const p=JSON.parse(sessionStorage.getItem(pageKey())||'null');if(!p)return;
+    if(p.side==='oma')return;   // หน้างาน OMA มีตัวจำของเดิมอยู่แล้ว
+    OMS.stay=true;const t=p.tab&&document.querySelector(`#mainNav .tab[data-tab="${CSS.escape(p.tab)}"]`);if(t&&getComputedStyle(t).display!=='none')t.click();
+    if(p.side==='cmms'||p.side==='users'){if(p.side==='cmms')CMS.tab=+p.ct||0;setSide(p.side);}
+  }catch(e){console.warn(e);}
 }
 $('#openImportExcelBtn')?.addEventListener('click',()=>{ $('#importExcelModal').style.display='flex'; });
 $('#importExcelModalClose')?.addEventListener('click',()=>$('#importExcelModal').style.display='none');
@@ -4504,19 +4563,9 @@ function pageLoadStart(){PL.n++;PL.t=Date.now();clearTimeout(PL.dead);plEl().cla
 function pageLoadDone(){PL.n=Math.max(0,PL.n-1);if(PL.n)return;clearTimeout(PL.dead);const wait=Math.max(0,350-(Date.now()-PL.t));setTimeout(()=>{if(PL.n)return;plEl().classList.remove('on');document.body.classList.remove('pl-busy');PL.steps=[];},wait);}
 function plTrack(label,p){const s={label,done:false};PL.steps.push(s);plPaint();return Promise.resolve(p).catch(()=>{}).then(v=>{s.done=true;plPaint();return v;});}
 let LAST_FULL_LOAD=0;
-async function reloadAllData(){
-  pageLoadStart();PL.steps=[];
-  try{
-    const repaintMaster=async()=>{await loadMasterFromBackend();buildCombos();buildInspectorCombo();refreshDerived();renderMaster();};
-    const adm=AUTH.user&&AUTH.user.role==='admin';
-    await Promise.all([plTrack('Master data',repaintMaster()),plTrack('Records',loadRecords()),plTrack('Progress',loadProgress()),plTrack('Assignments',Promise.all([loadAssignments(),loadAssignStats()])),plTrack('Project settings',loadReportInfoCache()),...(adm?[plTrack('Users',loadUsers())]:[])]);
-    try{renderSaved();updateStats();renderDashboard();}catch(e){}
-    LAST_FULL_LOAD=Date.now();
-  }finally{pageLoadDone();}
-}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tab');if(!t||!AUTH.token)return;
-  if(PL.n){return;}
-  if(Date.now()-LAST_FULL_LOAD>120000&&LAST_FULL_LOAD){reloadAllData().catch(()=>{});}
+/* เปิดค้างไว้เกิน 2 นาทีแล้วกดแท็บ: เช็กข้อมูลใหม่เบื้องหลัง ไม่บังหน้าจอ (เดิมบังทั้งจอแล้วโหลดใหม่หมด) */
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tab');if(!t||!AUTH.token||PL.n)return;
+  if(LAST_FULL_LOAD&&Date.now()-LAST_FULL_LOAD>120000)bootRefresh();
 },true);
 
 /* ═══ Phase 36: โครงการเครื่องผลิตแผ่นป้ายทะเบียน — Add Record แบบ PM / CM + รายงานรายเดือน ═══
@@ -5202,7 +5251,7 @@ function paintOmaNav(){
   const on=canSeeOma(),us=canSeeUsers();
   document.querySelectorAll('#sideNav .side-item').forEach(b=>{const d=b.dataset.side;b.hidden=d==='users'?!us:(d==='doc'?false:!on);});
   $('#sideNav').classList.toggle('nav-off',!(on||us));document.body.classList.toggle('has-side',on||us);
-  if(on&&!OMS.restored){OMS.restored=true;const l=omLoad();if(l&&l.side==='oma'&&OM_TASKS.some(t=>t.c===l.task)){OMS.group=l.group;OMS.task=l.task;setTimeout(()=>{try{if(canSeeOma())setSide('oma');}catch(e){}},400);}}
+  if(on&&!OMS.restored){OMS.restored=true;const l=omLoad();if(l&&l.side==='oma'&&OM_TASKS.some(t=>t.c===l.task)){OMS.group=l.group;OMS.task=l.task;setTimeout(()=>{try{if(canSeeOma()&&!OMS.stay)setSide('oma');}catch(e){}},400);}}
   if(!on)OMS.restored=false;
   if(!on&&(OMS.side==='oma'||OMS.side==='cmms'))setSide('doc');
   if(!us&&OMS.side==='users')setSide('doc');
@@ -5431,7 +5480,7 @@ async function cmLoad(k,keepDash){
   $('#cm-h-'+k).innerHTML=cmHead(k);$('#cm-ch-'+k).innerHTML=cmChipsHtml(k);
   const seq=(s.seq=(s.seq||0)+1);const nc=CM_COLS[k].length+1;
   const key=JSON.stringify([k,s.q,s.fl,s.p,!keepDash]);let shown=false,fresh=false;
-  const paint=r=>{
+  const paint=r=>{s.shown=r;
   if(r.dash){s.dash=r.dash;$('#cm-d-'+k).innerHTML=r.all?cmDashHtml(k,r.dash):'';}
     if(!r.rows.length){body.innerHTML=`<tr><td colspan="${nc}" class="cm-msg">${r.all?'ไม่พบรายการ':'ยังไม่มีข้อมูล — กด "นำเข้า" เพื่อเริ่มต้น'}</td></tr>`;}
     else body.innerHTML=r.rows.map(o=>{
@@ -5447,8 +5496,8 @@ async function cmLoad(k,keepDash){
   let r;try{r=await api(ACT.listCmms,{type:k,q:s.q,filters:s.fl,offset:s.p*CM_PS,limit:CM_PS,dash:!keepDash});}catch(e){r=null;}
   if(seq!==s.seq)return;
   if(!r||!r.ok){if(!shown){body.innerHTML=`<tr><td colspan="${nc}" class="cm-msg">${esc((r&&r.message)||'โหลดข้อมูลไม่สำเร็จ')}</td></tr>`;info.textContent='';pg.innerHTML='';}return;}
-  fresh=true;if(Object.keys(CMC).length>60)CMC={};CMC[key]=r;if(!s.q)KV.set('cm:'+key,r);
-  paint(r);
+  fresh=true;const same=shown&&JSON.stringify(s.shown)===JSON.stringify(r);if(Object.keys(CMC).length>60)CMC={};CMC[key]=r;if(!s.q)KV.set('cm:'+key,r);
+  if(!same)paint(r);
 }
 // อ่าน CSV (RFC4180: เครื่องหมายคำพูด, "" และขึ้นบรรทัดใหม่ในช่อง) — ไม่พึ่ง SheetJS จึงไม่แปลงวันที่ dd/mm ผิดเป็น mm/dd
 function cmCsv(t){
@@ -6819,7 +6868,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 94 · 2 Dec 2026';
+const APP_BUILD='Phase 96 · 25 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */
