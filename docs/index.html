@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
-<link rel="stylesheet" href="styles.css?v=1798288947751">
+<link rel="stylesheet" href="styles.css?v=1798289510244">
 <style>
 /* ธีม OMA: สี มุม และแท็บแบบเดียวกับ Project List / KPI / Finance · ลบไฟล์นี้และบรรทัด include("theme") ใน index = กลับธีมเดิม */
 :root{
@@ -640,7 +640,7 @@
   </div>
 </div>
 
-<script src="script.js?v=1798288947751"></script>
+<script src="script.js?v=1798289510244"></script>
 <style>
 #wr{--w-pm:#2F6BF0;--w-cm:#D97706;--w-cl:#0E9384;--w-rf:#7C5CF5;--w-ro:#DB2777;--w-ot:#8D97A5;--w-a0:#2E9E6B;--w-a1:#B58A00;--w-a2:#D9622B;--w-a3:#B42318}
 :root[data-theme="dark"] #wr{--w-pm:#4A7DF5;--w-cm:#C97A12;--w-cl:#16998A;--w-rf:#8B6DF8;--w-ro:#DB4B8B;--w-a3:#E5574B}
@@ -791,6 +791,9 @@ const _o=cmOpenTab;cmOpenTab=function(i){_o(i);if(i===TAB&&host){const n=$('#cmT
 .tk-why{margin:-6px 0 14px;font-size:14px;color:var(--ink-soft);line-height:1.5}
 .tk-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}.tk-k>*{display:block;text-align:left;font:inherit;color:inherit;padding:12px 16px;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.tk-k span{display:block;font-size:13px;color:var(--ink-soft)}.tk-k b{display:block;font-size:26px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}.tk-k small{display:block;font-size:12.5px;color:var(--ink-faint)}.tk-k button:hover{border-color:var(--ink-faint)}.tk-k button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .tk-k>*{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.tk-k button:disabled{opacity:1;cursor:default}.tk-c.dim{opacity:.18}.tk-seg em{font-style:normal;color:var(--tk-miss);margin-left:3px}
+.tk-nmb{min-height:36px;padding:3px 11px;border-radius:9px;background:var(--surface-2);font-size:13.5px;font-weight:600;color:var(--ink-soft)}.tk-nmb[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.tk-pp tr,.tk-pp thead,.tk-pp tr:hover td{background:none!important}#panel-track .tk-pp{width:100%;min-width:0;max-width:640px;table-layout:auto;margin-top:6px;border-collapse:collapse;font-size:14px}.tk-pp th,.tk-pp td{padding:9px 8px;border:0;border-bottom:1px solid var(--line-soft);text-align:right;background:none;font-variant-numeric:tabular-nums}.tk-pp th{font-size:12.5px;color:var(--ink-soft);font-weight:600}.tk-pp th:nth-child(n+2){width:22%}.tk-pp th:first-child,.tk-pp td:first-child{text-align:left}
+.tk-fold{display:flex;align-items:center;min-height:44px;margin-top:8px;font-size:14px;font-weight:600;color:var(--tk-blue)}.tk-fold::before{content:'›';width:16px;font-size:17px}.tk-fold[aria-expanded=true]::before{transform:rotate(90deg);transform-origin:5px 55%}.tk-who{background:var(--surface-2);border-radius:12px;padding:2px 14px 10px;margin-bottom:6px}.tk-who h4{margin:10px 0 2px;font-size:13px;color:var(--ink-soft)}.tk-who p{margin:0;overflow-wrap:anywhere}
 .tk-idle{padding:14px 8px 4px;font-size:14px}.tk-idle .tk-ch{margin-top:8px}.tk-idle button{min-width:44px;min-height:40px;border-radius:10px;background:var(--surface-2);font-weight:600}.tk-idle button[aria-expanded=true]{background:var(--ink);color:var(--surface)}
 .tk-more{margin-top:16px;font-size:14px}.tk-more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--ink-soft);font-weight:600}.tk-more summary::before{content:'›';width:16px;font-size:17px}.tk-more[open] summary::before{transform:rotate(90deg);transform-origin:5px 55%}
 .tk-in .tk-nm{display:block;font-weight:600;min-height:32px;padding:5px 0;width:100%}.tk-in li{padding:3px 0}.tk-in li>i{padding-top:6px}.tk-in li small{font-size:12.5px;color:var(--ink-faint)}
@@ -832,14 +835,15 @@ const _o=cmOpenTab;cmOpenTab=function(i){_o(i);if(i===TAB&&host){const n=$('#cmT
 const host=document.getElementById('panel-track');if(!host)return;
 const T=(th,en)=>LANG==='th'?th:en,q=s=>host.querySelector(s),ph=()=>innerWidth<=900;
 const MAP=/(^|\.)google(usercontent)?\.com$/.test(location.hostname)?'https://oma-project.vercel.app/map/':'map/';   // พื้นแผนที่ (ถนน แม่น้ำ จังหวัด) เป็นข้อมูลสาธารณะ
+const spl=w=>String(w||'').split(',').map(x=>x.trim()).filter(Boolean);
 const TC=['','#1a5fd0','#d2480a','#1e8a3c','#9a2fb0','#077587','#c2185b','#7a5700','#5b3cc4','#3f464d','#4f7f08'];
 const SY=()=>T('น้ำท่วมถนน|ระดับน้ำคลอง|ฝน|อัตราการไหล|สูบน้ำ|อุโมงค์','Road flood|Canal level|Rain|Flow rate|Pumping|Tunnel').split('|');
 const SN=s=>({done:T('เสร็จแล้ว','Done'),part:T('เสร็จบางส่วน','Partly done'),miss:T('ไม่ได้ทำ','Not done'),plan:T('รอทำ','Upcoming'),none:T('ยังไม่บันทึก','No result yet')})[s];
 const tag=s=>`<span class="tk-tag ${s}">${SN(s)}</span>`,nf=n=>Number(n||0).toLocaleString('en-US');
 const dt=k=>new Date(k+'T12:00:00'),dl=(k,o)=>dt(k).toLocaleDateString(LANG==='th'?'th-TH':'en-GB',o||{day:'numeric',month:'short',year:LANG==='th'?'2-digit':'numeric'}),WD={weekday:'long',day:'numeric',month:'long',year:'numeric'};
 const ago=k=>Math.round((dt(D.today)-dt(k))/864e5);
-const S={lv:'th',proj:'',date:'',team:0,sta:'',mode:'plan',floor:0,dev:'',yaw:-0.6,gap:11,form:null,pick:null,all:false,ask:'',hl:''};
-let D=null,X=null,map=null,busy=null,err='';const base={},HIST={};
+const S={lv:'th',proj:'',date:'',team:0,sta:'',mode:'plan',floor:0,dev:'',yaw:-0.6,gap:11,form:null,pick:null,all:false,ask:'',hl:'',who:null,crew:false};
+let D=null,X=null,map=null,busy=null,err='';const base={},HIST={},CREW={};
 
 /* ---------- ข้อมูล ---------- */
 const kvk=()=>'track:'+((AUTH.user&&AUTH.user.username)||'');
@@ -849,7 +853,7 @@ async function load(){
     let c=null;if(!D){try{c=await KV.get(kvk());}catch(e){}if(c&&c.v&&Date.now()-(c.sv||0)<8*3600e3&&c.d){D=c.d;index();render(true);}}
     const r=await api('trackGet',{op:'load',v:D?D.v:''}).catch(()=>null);
     if(!r||!r.ok){err=(r&&r.message)||T('โหลดข้อมูลไม่สำเร็จ','Could not load the data');if(!D)render(true);else toast(err,false);return;}
-    err='';if(r.same)return;const first=!D;D=r;index();try{KV.set(kvk(),{sv:Date.now(),v:r.v,d:r});}catch(e){}
+    err='';if(r.same)return;for(const k in CREW)delete CREW[k];for(const k in HIST)delete HIST[k];const first=!D;D=r;index();try{KV.set(kvk(),{sv:Date.now(),v:r.v,d:r});}catch(e){}
     if(OMS.side==='track'&&!typing())render(first);
   })().finally(()=>{busy=null;});
 }
@@ -1021,21 +1025,40 @@ function buildP(){
 function pickSta(c){S.sta=c;S.pick=null;update();q('#tkSide').scrollTop=0;if(ph())q('#tkSide').scrollIntoView({behavior:'smooth',block:'start'});if(!HIST[c])hist(c);}
 async function hist(c){HIST[c]={w:1};const r=await api('trackGet',{op:'station',code:c}).catch(()=>null);HIST[c]=r&&r.ok?r:null;if(S.sta===c&&S.lv==='p'&&!typing())update();else if(!HIST[c])toast(T('โหลดประวัติสถานีไม่สำเร็จ','Could not load the station history'),false);}
 const TY=t=>({PM:T('งานตามแผน','Preventive'),CM:T('งานซ่อม','Repair'),CL:T('งานเคลม','Claim'),RF:T('ซ่อมภายใน','In-house repair'),RO:T('ส่งซ่อมภายนอก','Outside repair')})[t]||T('งานอื่น','Other');
-function job(j){const o=j[4]!=='done';return `<div class="tk-j ${o?j[4]==='hold'?'h':'o':''}"><b>${esc(j[0])}</b> ${TY(j[1])} · ${dl(j[2])}${o?` <span class="tk-tag ${j[4]==='hold'?'part':'miss'}">${j[4]==='hold'?T('พักงาน','On hold'):T('ค้าง','Open')} ${ago(j[2])} ${T('วัน','days')}</span>`:''}<br>${esc(j[5])}${j[6]?`<br><span class="tk-n">${T('แก้ไข: ','Fix: ')}${esc(j[6])}</span>`:''}${o&&j[7]?`<br><span class="tk-n">${T('เหตุที่พัก: ','On hold: ')}${esc(j[7])}</span>`:''}</div>`;}
+const per=(a,b)=>a||b?`<br><span class="tk-n">${[a?T('แจ้งโดย ','Reported by ')+esc(a):'',b?T('ทำโดย ','Done by ')+esc(b):''].filter(Boolean).join(' · ')}</span>`:'';
+function job(j){const o=j[4]!=='done';return `<div class="tk-j ${o?j[4]==='hold'?'h':'o':''}"><b>${esc(j[0])}</b> ${TY(j[1])} · ${dl(j[2])}${o?` <span class="tk-tag ${j[4]==='hold'?'part':'miss'}">${j[4]==='hold'?T('พักงาน','On hold'):T('ค้าง','Open')} ${ago(j[2])} ${T('วัน','days')}</span>`:''}<br>${esc(j[5])}${per(j[9],j[8])}${j[6]?`<br><span class="tk-n">${T('แก้ไข: ','Fix: ')}${esc(j[6])}</span>`:''}${o&&j[7]?`<br><span class="tk-n">${T('เหตุที่พัก: ','On hold: ')}${esc(j[7])}</span>`:''}</div>`;}
+/* คนที่ไปทำ PM ครั้งล่าสุดของทีม (ระบุรอบ = เฉพาะรอบนั้น) */
+function lastCrew(t,d,rd){let o=null;for(const k in D.actual){const a=D.actual[k],p=k.split('_'),n=p.length;if(!a.w||p.slice(0,n-2).join('_')!==S.proj||+p[n-1]!==t||p[n-2]>d||a.s==='miss'||(rd&&plan(p[n-2],t)!==rd))continue;if(!o||p[n-2]>o.d)o={d:p[n-2],w:a.w};}return o;}
+function people(ym){   // ใครทำอะไรในเดือนนี้: PM จากผลที่บันทึก · CM จากผู้ปฏิบัติงานในใบงาน CMMS
+  const m={},g=n=>m[n]=m[n]||{pm:0,st:0,cm:0};Object.keys(D.actual).forEach(k=>{const a=D.actual[k],p=k.split('_'),n=p.length;if(p.slice(0,n-2).join('_')!==S.proj||p[n-2].slice(0,7)!==ym||a.s==='miss')return;const c=rnd(plan(p[n-2],+p[n-1])).s.length;spl(a.w).forEach(w=>{const o=g(w);o.pm++;o.st+=c;});});
+  const c=((D.cm||{})[S.proj]||{})[ym]||{};Object.keys(c).forEach(n=>{g(n).cm+=c[n];});return Object.keys(m).map(n=>Object.assign({n},m[n])).sort((a,b)=>b.pm+b.cm-a.pm-a.cm);
+}
+const names=()=>{const s=new Set();Object.values(D.actual).forEach(a=>spl(a.w).forEach(x=>s.add(x)));Object.values((D.cm||{})[S.proj]||{}).forEach(m=>Object.keys(m).forEach(x=>s.add(x)));return[...s].sort();};
 function station(){
-  const s=X.by.get(S.sta),nx=days().find(d=>d>=D.today&&plan(d,s[4])===s[5]),J=D.jobs[s[1]]||[0,'',0,[]],H=HIST[s[1]],co=[T('จากข้อมูลเดิม ยังไม่ได้ยืนยัน','From earlier data, not confirmed'),T('ค่าประมาณ รอยืนยัน','Estimated, needs confirming'),T('ยืนยันแล้ว','Confirmed')][s[9]];
+  const s=X.by.get(S.sta),lw=lastCrew(s[4],D.today,s[5]),nx=days().find(d=>d>=D.today&&plan(d,s[4])===s[5]),J=D.jobs[s[1]]||[0,'',0,[]],H=HIST[s[1]],co=[T('จากข้อมูลเดิม ยังไม่ได้ยืนยัน','From earlier data, not confirmed'),T('ค่าประมาณ รอยืนยัน','Estimated, needs confirming'),T('ยืนยันแล้ว','Confirmed')][s[9]];
   if(S.pick)return `<h3>${T('ปักพิกัดสถานี ','Set position of ')}${esc(s[1])}</h3><p style="margin:4px 0">${esc(s[2])}</p><p class="tk-n b" id="tkPk">${pkText()}</p><p class="tk-n" style="margin-bottom:10px">${T('ถ้าหมุดตรงอยู่แล้ว กดบันทึกเพื่อยืนยันได้เลย','If the pin is already right, save to confirm it')}</p><div class="tk-ch">${navigator.geolocation&&!/google/.test(location.hostname)?btn(T('ใช้ตำแหน่งที่ยืนอยู่','Use where I am'),'data-a="gps"'):''}${btn(T('บันทึกพิกัด','Save position'),'data-a="saveC"','btn-primary')}${btn(T('ยกเลิก','Cancel'),'data-a="cancel"')}</div>`;
-  return `<button type="button" class="tk-l" data-a="closeS" style="min-height:36px">‹ ${S.mode==='fix'?T('รายการสถานี','Station list'):T('กลับไปที่ทีม','Back to the team')}</button><h3 style="margin-top:4px">${esc(s[2])}</h3><p class="tk-n">${esc(s[1])} · ${SY()[s[3]]}</p><dl class="tk-dl"><dt>${T('ทีมและรอบ','Team, round')}</dt><dd>${T('ทีม ','Team ')}${s[4]} · ${esc(s[5])}</dd><dt>${T('รอบถัดไป','Next round')}</dt><dd>${nx?dl(nx,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}):T('ไม่มีแล้วในสัญญานี้','None left in this contract')}</dd><dt>${T('PM ล่าสุด','Last PM')}</dt><dd>${J[3][0]?dl(J[3][0]):T('ไม่พบใน CMMS','Not found in CMMS')}</dd><dt>${T('พิกัด','Position')}</dt><dd>${co}</dd>${s[10]?`<dt>${T('หมายเหตุ','Note')}</dt><dd>${esc(s[10])}</dd>`:''}</dl>
+  return `<button type="button" class="tk-l" data-a="closeS" style="min-height:36px">‹ ${S.mode==='fix'?T('รายการสถานี','Station list'):T('กลับไปที่ทีม','Back to the team')}</button><h3 style="margin-top:4px">${esc(s[2])}</h3><p class="tk-n">${esc(s[1])} · ${SY()[s[3]]}</p><dl class="tk-dl"><dt>${T('ทีมและรอบ','Team, round')}</dt><dd>${T('ทีม ','Team ')}${s[4]} · ${esc(s[5])}</dd><dt>${T('รอบถัดไป','Next round')}</dt><dd>${nx?dl(nx,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}):T('ไม่มีแล้วในสัญญานี้','None left in this contract')}</dd><dt>${T('PM ล่าสุด','Last PM')}</dt><dd>${J[3][0]?dl(J[3][0])+(J[4]?' · '+esc(J[4]):''):T('ไม่พบใน CMMS','Not found in CMMS')}</dd>${lw?`<dt>${T('คนไป PM','PM crew')}</dt><dd>${esc(lw.w)} (${dl(lw.d)})</dd>`:''}<dt>${T('พิกัด','Position')}</dt><dd>${co}</dd>${s[10]?`<dt>${T('หมายเหตุ','Note')}</dt><dd>${esc(s[10])}</dd>`:''}</dl>
   <div class="tk-ch"><a class="btn btn-soft" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s[7]},${s[8]}">${T('นำทาง','Directions')}</a>${D.can.rec?btn(T('แก้พิกัด','Set position'),'data-a="coord"'):''}</div>
   <h4>${T('ใบงานใน CMMS','CMMS work orders')}</h4>`+(!H||H.w?'<div class="tk-sk" style="height:64px;margin:8px 0"></div>'.repeat(2):H.jobs.length?H.jobs.slice(0,S.all?99:6).map(job).join('')+(H.jobs.length>6&&!S.all?`<button type="button" class="tk-l" data-a="all" style="min-height:36px">${T('ดูทั้งหมด ','Show all ')}${H.jobs.length}</button>`:''):`<p class="tk-n">${T('ไม่มีงานซ่อมหรือเคลมของสถานีนี้','No repairs or claims for this station')}</p>`);
 }
+/* กดดูชื่อคนทำของรอบนี้: PM จากผลที่บันทึก · CM จาก CMMS (โหลดตอนกด) */
+function crewBox(r,t,a){
+  let h=`<button type="button" class="tk-fold" data-a="crew" aria-expanded="${S.crew}">${T('ใครทำ PM และ CM','Who did PM and CM')}</button>`;if(!S.crew)return h;
+  const l=lastCrew(t,S.date,r.r),k=S.proj+'|'+r.r,C=CREW[k];
+  h+=`<div class="tk-who"><h4>PM</h4><p>${a&&a.w?`<b>${esc(a.w)}</b> · ${dl(S.date)}`:l?`<b>${esc(l.w)}</b> · ${T('ครั้งล่าสุด ','last time ')}${dl(l.d)}`:T('ยังไม่มีชื่อ จะขึ้นหลังบันทึกผล','No names yet. They appear once a result is saved')}</p><h4>${T('CM ล่าสุดของสถานีในรอบนี้','Latest CM at these stations')}</h4>`;
+  if(!C||C.w)h+='<div class="tk-sk" style="height:56px;margin:8px 0"></div>';
+  else if(C.err)h+=`<p class="tk-n">${T('โหลดไม่สำเร็จ','Could not load')} <button type="button" class="tk-l" data-a="crewR">${T('ลองอีกครั้ง','Try again')}</button></p>`;
+  else h+=C.jobs.map(j=>`<div class="tk-j ${j[5]==='done'?'':'o'}"><b>${esc((X.by.get(j[0])||[])[2]||j[0])}</b><br><span class="tk-n">${esc(j[1])} · ${dl(j[3])} · ${j[5]==='done'?T('ปิดแล้ว','Closed'):j[5]==='hold'?T('พักงาน','On hold'):T('ยังไม่ปิด','Open')}</span>${per(j[10],j[9])}</div>`).join('')||`<p class="tk-n">${T('ไม่มีงาน CM ในรอบนี้','No CM jobs in this round')}</p>`;
+  return h+'</div>';
+}
+async function crewLoad(rd){const k=S.proj+'|'+rd;if(CREW[k]&&!CREW[k].err)return;CREW[k]={w:1};const r=await api('trackGet',{op:'crew',project:S.proj,round:rd}).catch(()=>null);CREW[k]=r&&r.ok?r:{err:1};if(S.crew&&S.team&&!S.sta&&plan(S.date,S.team)===rd&&S.lv==='p'&&S.mode==='plan'&&D){const b=q('#tkCrew');if(b)b.innerHTML=crewBox({r:rd},S.team,act(S.proj,S.date,S.team));}}
 function teamIn(r,t){
   const ym=S.date.slice(0,7),a=act(S.proj,S.date,t),fut=S.date>D.today;let h='<div class="tk-in">';
   if(r){h+=`<ol>${r.s.map((s,i)=>{const pm=pmIn(s[1],ym),n=fix(s[1]);return `<li><i>${i+1}</i><span class="tk-grow"><button type="button" class="tk-l tk-nm" data-s="${esc(s[1])}">${esc(s[2])}</button><small>${esc(s[1])}</small>${pm?` <span class="tk-tag done">${T('PM แล้ว','PM done')}</span>`:''}${n?` <span class="tk-tag miss">${T('ซ่อมค้าง ','Open repairs ')}${n}</span>`:''}</span></li>`;}).join('')}</ol>`;
-    const k=r.s,wp=k.slice(0,-1).slice(0,9).map(s=>s[7]+','+s[8]).join('%7C');h+=`<a class="btn btn-soft" style="text-decoration:none;display:inline-flex;align-items:center;min-height:42px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${k[k.length-1][7]},${k[k.length-1][8]}${wp?'&waypoints='+wp:''}">${T('เปิดเส้นทางใน Google Maps','Open route in Google Maps')}</a>`;
+    const k=r.s,wp=k.slice(0,-1).slice(0,9).map(s=>s[7]+','+s[8]).join('%7C');h+=`<a class="btn btn-soft" style="text-decoration:none;display:inline-flex;align-items:center;min-height:42px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${k[k.length-1][7]},${k[k.length-1][8]}${wp?'&waypoints='+wp:''}">${T('เปิดเส้นทางใน Google Maps','Open route in Google Maps')}</a><div id="tkCrew">${crewBox(r,t,a)}</div>`;
     if(fut)h+=`<p class="tk-n" style="margin-top:12px">${T('ถึงวันทำงานแล้วจึงบันทึกผลได้','You can record a result on the day itself')}</p>`;
-    else if(a&&S.ask!=='edit'&&!/part|miss/.test(S.ask))h+=`<h4>${T('ผลทำจริง','Result')} ${tag(a.s)}</h4><p class="tk-n">${a.n?esc(a.n)+'<br>':''}${esc(a.by)} · ${esc(a.at)}</p>${D.can.rec?`<button type="button" class="tk-l" data-ask="edit" style="min-height:36px">${T('แก้ผล','Change result')}</button>`:''}`;
-    else if(D.can.rec){const w=/part|miss/.test(S.ask);h+=`<h4>${T('งานนี้เป็นอย่างไร','How did it go?')}</h4><div class="tk-ch">${btn(SN('done'),'data-r="done"',w?'':'btn-primary')}${['part','miss'].map(x=>btn(SN(x),`data-ask="${x}" aria-pressed="${S.ask===x}"`)).join('')}${a?`<button type="button" class="tk-l" data-r="">${T('ลบผล','Clear')}</button>`:''}</div>`+
+    else if(a&&S.ask!=='edit'&&!/part|miss/.test(S.ask))h+=`<h4>${T('ผลทำจริง','Result')} ${tag(a.s)}</h4><p class="tk-n">${a.n?esc(a.n)+'<br>':''}${T('บันทึกโดย ','Recorded by ')}${esc(a.by)} · ${esc(a.at)}</p>${D.can.rec?`<button type="button" class="tk-l" data-ask="edit" style="min-height:36px">${T('แก้ผล','Change result')}</button>`:''}`;
+    else if(D.can.rec){const w=/part|miss/.test(S.ask);const cw=S.who!=null?S.who:a?a.w:(lastCrew(t,S.date)||{w:''}).w,has=new Set(spl(cw));h+=`<h4><label for="tkWho">${T('คนที่ไป','Who went')}</label></h4><input id="tkWho" class="tin" style="width:100%;min-height:44px" maxlength="300" autocomplete="off" value="${esc(cw)}" placeholder="${T('หลายคนคั่นด้วยจุลภาค','Separate names with commas')}"><details class="tk-more" style="margin-top:2px"${cw?'':' open'}><summary>${T('เลือกจากรายชื่อ','Pick from the list')}</summary><div class="tk-ch">${names().map(n=>`<button type="button" class="tk-nmb" data-w="${esc(n)}" aria-pressed="${has.has(n)}">${esc(n)}</button>`).join('')}</div></details><h4>${T('งานนี้เป็นอย่างไร','How did it go?')}</h4><div class="tk-ch">${btn(SN('done'),'data-r="done"',w?'':'btn-primary')}${['part','miss'].map(x=>btn(SN(x),`data-ask="${x}" aria-pressed="${S.ask===x}"`)).join('')}${a?`<button type="button" class="tk-l" data-r="">${T('ลบผล','Clear')}</button>`:''}</div>`+
       (w?`<label class="tk-n" style="display:block;margin-top:12px">${T('เพราะอะไร เหลืออะไรบ้าง','Why, and what is left?')}<textarea id="tkNote" maxlength="500">${a?esc(a.n):''}</textarea></label>${btn(T('บันทึก','Save'),`data-r="${S.ask}"`,'btn-primary')}`:'');}
   }else h+=`<p>${T('วันนี้ทีมนี้ว่าง รับงานซ่อมได้','This team is free that day and can take repairs')}</p>`;
   if(D.can.edit&&!a){const rs=X.rd[S.proj]||{};h+=`<details class="tk-more"><summary>${r?T('เปลี่ยนแผนของทีมนี้','Change this team\'s plan'):T('ใส่งานให้ทีมนี้','Give this team a job')}</summary><select id="tkRound" class="tin" aria-label="${T('รอบงานของวันนี้','Round for this day')}" style="width:100%;margin-top:4px;min-height:44px"><option value="">${T('ไม่มีงาน','No job')}</option>${Object.keys(rs).filter(k=>rs[k].t===t).sort().map(k=>`<option value="${esc(k)}"${r&&r.r===k?' selected':''}>${esc(k)} (${rs[k].s.length} ${T('สถานี','stations')})</option>`).join('')}</select></details>`;}
@@ -1053,17 +1076,20 @@ function sideP(){
     else h=`<h3>${dl(S.date,WD)}</h3>`+(rs.length?rs.map(r=>r.t).sort((a,b)=>a-b).map(row).join(''):`<p class="tk-n b">${T('วันนี้ไม่มีแผน PM','No PM planned that day')}</p>`)+(idle.length&&rs.length?`<div class="tk-idle">${T('ทีมที่ว่าง รับงานซ่อมได้','Free teams, can take repairs')}<div class="tk-ch">${idle.map(t=>`<button type="button" data-t="${t}" aria-label="${T('ทีม ','Team ')}${t}">${t}</button>`).join('')}</div></div>`:'');}
   q('#tkSide').innerHTML=h;q('#tkSide').classList.toggle('free',!!(S.team||S.sta));
 }
+function who(ym){const P=people(ym);
+  return `<details class="tk-card tk-more" id="tkPpl"${S.crew?' open':''}><summary>${T('ใครทำงานเดือนนี้','Who worked this month')}</summary>${P.length?`<table class="tk-pp"><thead><tr><th>${T('ชื่อ','Name')}</th><th>${T('รอบ PM','PM rounds')}</th><th>${T('สถานี PM','PM stations')}</th><th>${T('CM ที่ปิด','CM closed')}</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.n)}</td><td>${p.pm||'–'}</td><td>${p.st||'–'}</td><td>${p.cm||'–'}</td></tr>`).join('')}</tbody></table>`:`<p class="tk-n b">${T('ยังไม่มีชื่อคนทำในเดือนนี้','No names for this month yet')}</p>`}<p class="tk-n" style="margin-top:10px">${T('PM นับจากชื่อที่กรอกตอนบันทึกผล CM นับจากผู้ปฏิบัติงานในใบงาน CMMS','PM counts names entered with results. CM counts the technician on CMMS work orders')}</p></details>`;}
 function below(){
   const el=q('#tkBelow'),ym=S.date.slice(0,7),ds=days().filter(d=>d.slice(0,7)===ym),old=el.querySelector('.tk-tb'),sx=old&&el.dataset.ym===ym?old.scrollLeft:null;el.dataset.ym=ym;
   if(S.mode!=='month'){el.innerHTML='';return;}
-  el.innerHTML=`<div class="tk-card"><div class="tk-hd"><div class="tk-ch tk-grow">${['done','part','miss','none','plan'].map(tag).join('')}</div>${btn(T('ดาวน์โหลด Excel','Download Excel'),'data-a="xls"')}</div><div class="tk-tb"><table><thead><tr><th>${T('ทีม','Team')}</th>${ds.map(d=>`<th scope="col"${d===S.date?' class="on"':''}>${dl(d,{weekday:'narrow'})}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${teams(S.proj).map(t=>`<tr><td><b>${T('ทีม ','Team ')}${t}</b></td>${ds.map(d=>{const r=plan(d,t),s=stat(S.proj,d,t);return `<td>${r?`<button type="button" class="tk-c ${s}${S.hl&&!(S.hl==='bad'?s==='part'||s==='miss':s===S.hl)?' dim':''}" data-c="${d}|${t}" title="${dl(d)} ${T('ทีม','team')} ${t} ${esc(r)}: ${SN(s)}">${esc(r)}</button>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>${pj().note?`<p class="tk-n" style="margin-top:10px">${esc(pj().note)}</p>`:''}</div>`;
+  el.innerHTML=`<div class="tk-card"><div class="tk-hd"><div class="tk-ch tk-grow">${['done','part','miss','none','plan'].map(tag).join('')}</div>${btn(T('ดาวน์โหลด Excel','Download Excel'),'data-a="xls"')}</div><div class="tk-tb"><table><thead><tr><th>${T('ทีม','Team')}</th>${ds.map(d=>`<th scope="col"${d===S.date?' class="on"':''}>${dl(d,{weekday:'narrow'})}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${teams(S.proj).map(t=>`<tr><td><b>${T('ทีม ','Team ')}${t}</b></td>${ds.map(d=>{const r=plan(d,t),s=stat(S.proj,d,t);return `<td>${r?`<button type="button" class="tk-c ${s}${S.hl&&!(S.hl==='bad'?s==='part'||s==='miss':s===S.hl)?' dim':''}" data-c="${d}|${t}" title="${dl(d)} ${T('ทีม','team')} ${t} ${esc(r)}: ${SN(s)}">${esc(r)}</button>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>${pj().note?`<p class="tk-n" style="margin-top:10px">${esc(pj().note)}</p>`:''}</div>${who(ym)}`;
   const tb=el.querySelector('.tk-tb'),th=tb.querySelector('th.on');tb.scrollLeft=sx!=null?sx:th?th.offsetLeft-tb.clientWidth/2:0;
 }
 async function xls(){
   try{await loadLib('xlsx');}catch(e){toast(T('โหลดตัวสร้าง Excel ไม่สำเร็จ ลองอีกครั้ง','Could not load the Excel library. Try again'),false);return;}
-  const rows=[[T('วันที่','Date'),T('ทีม','Team'),T('รอบ','Round'),T('จำนวนสถานี','Stations'),T('รหัสสถานี','Station codes'),T('ผล','Result'),T('หมายเหตุ','Note'),T('ผู้บันทึก','Recorded by')]],s=v=>/^[=+\-@]/.test(v)?"'"+v:v;
-  days().forEach(d=>teams(S.proj).forEach(t=>{const r=plan(d,t);if(!r)return;const a=act(S.proj,d,t),k=stat(S.proj,d,t);rows.push([d,t,r,rnd(r).s.length,rnd(r).s.map(x=>x[1]).join(' '),SN(k),a?s(a.n):'',a?s(a.by):'']);}));
-  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[12,6,8,10,60,14,40,18].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Plan');XLSX.writeFile(wb,'daily_plan_'+S.proj+'.xlsx');
+  const rows=[[T('วันที่','Date'),T('ทีม','Team'),T('รอบ','Round'),T('จำนวนสถานี','Stations'),T('รหัสสถานี','Station codes'),T('ผล','Result'),T('หมายเหตุ','Note'),T('คนที่ไป','Crew'),T('ผู้บันทึก','Recorded by')]],s=v=>/^[=+\-@]/.test(v)?"'"+v:v;
+  days().forEach(d=>teams(S.proj).forEach(t=>{const r=plan(d,t);if(!r)return;const a=act(S.proj,d,t),k=stat(S.proj,d,t);rows.push([d,t,r,rnd(r).s.length,rnd(r).s.map(x=>x[1]).join(' '),SN(k),a?s(a.n):'',a?s(a.w):'',a?s(a.by):'']);}));
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[12,6,8,10,60,14,40,30,18].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Plan');
+  const mo=[...new Set(days().map(d=>d.slice(0,7)).concat(Object.keys((D.cm||{})[S.proj]||{})))].sort(),pr=[[T('เดือน','Month'),T('ชื่อ','Name'),T('รอบ PM','PM rounds'),T('สถานี PM','PM stations'),T('CM ที่ปิด','CM closed')]];mo.forEach(m=>people(m).forEach(p=>pr.push([m,s(p.n),p.pm,p.st,p.cm])));const w2=XLSX.utils.aoa_to_sheet(pr);w2['!cols']=[10,30,10,10,10].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,'People');XLSX.writeFile(wb,'daily_plan_'+S.proj+'.xlsx');
 }
 
 /* ---------- ตัวอย่างอาคาร (ข้อมูลสมมติทั้งหมด เห็นเฉพาะผู้ดูแล) ---------- */
@@ -1102,11 +1128,12 @@ function floor(){
 }
 
 /* ---------- เหตุการณ์ ---------- */
-const setDay=d=>{S.date=d;S.sta=S.ask='';update();},setMon=k=>{const w=days(),y=S.date.slice(0,7),d=k<0?[...w].reverse().find(x=>x.slice(0,7)<y):w.find(x=>x.slice(0,7)>y);if(d)setDay(k<0?w.find(x=>x.slice(0,7)===d.slice(0,7)):d);},fitTeam=()=>{if(map)map.size();const r=S.team&&plan(S.date,S.team),a=r?rnd(r).s:D.st.filter(s=>s[0]===S.proj);if(map&&a.length)map.fit(boxOf(a),r?60:30);};
+const setDay=d=>{S.date=d;S.crew=false;S.who=null;S.sta=S.ask='';update();},setMon=k=>{const w=days(),y=S.date.slice(0,7),d=k<0?[...w].reverse().find(x=>x.slice(0,7)<y):w.find(x=>x.slice(0,7)>y);if(!d)return;const m=d.slice(0,7);setDay(m===D.today.slice(0,7)&&[...w].reverse().find(x=>x<=D.today&&x.slice(0,7)===m)||w.find(x=>x.slice(0,7)===m));},fitTeam=()=>{if(map)map.size();const r=S.team&&plan(S.date,S.team),a=r?rnd(r).s:D.st.filter(s=>s[0]===S.proj);if(map&&a.length)map.fit(boxOf(a),r?60:30);};
 async function record(b,s){
   const n=(q('#tkNote')||{value:''}).value.trim();if((s==='part'||s==='miss')&&!n){toast(T('ใส่เหตุผลสั้นๆ ก่อนบันทึก','Add a short reason first'),false);q('#tkNote').focus();return;}
-  const p={project:S.proj,date:S.date,team:S.team};b.disabled=true;const r=await send('actual',Object.assign({status:s,note:n},p),s?T('บันทึกผลแล้ว','Result saved'):T('ลบผลแล้ว','Result cleared'));b.disabled=false;
-  if(r){if(r.row)D.actual[r.id]=r.row;else delete D.actual[r.id];S.ask='';update();}
+  const cw=(q('#tkWho')||{value:''}).value.trim();if((s==='done'||s==='part')&&!cw){toast(T('ใส่ชื่อคนที่ไปก่อน','Add who went first'),false);q('#tkWho').focus();return;}
+  const p={project:S.proj,date:S.date,team:S.team,who:cw};b.disabled=true;const r=await send('actual',Object.assign({status:s,note:n},p),s?T('บันทึกผลแล้ว','Result saved'):T('ลบผลแล้ว','Result cleared'));b.disabled=false;
+  if(r){if(r.row)D.actual[r.id]=r.row;else delete D.actual[r.id];S.ask='';S.who=null;update();}
 }
 async function replan(t,d,r,undo){
   const old=plan(d,t),x=await send('plan',{project:S.proj,date:d,team:t,round:r},undo?T('คืนแผนเดิมแล้ว','Plan restored'):T('เปลี่ยนแผนแล้ว','Plan changed'),undo?null:{label:T('เลิกทำ','Undo'),fn:()=>replan(t,d,old,1)});
@@ -1118,26 +1145,27 @@ const A={
     b.disabled=true;const r=await send('project',{row:Object.assign({},f,{lat:k.lat,lon:k.lon})},T('บันทึกโครงการแล้ว','Project saved'));b.disabled=false;if(r){S.form=S.pick=null;S.sel=r.id;await load();render(true);}},
   async delP(){if(!confirm(T('ลบโครงการนี้ออกจากแผนที่?','Remove this project from the map?')))return;const r=await send('delProject',{id:S.form.id},T('ลบแล้ว','Removed'));if(r){S.form=S.pick=null;await load();render(true);}},
   prev(){const w=days();setDay([...w].reverse().find(d=>d<S.date)||w[0]);fitTeam();},next(){const w=days();setDay(w.find(d=>d>S.date)||w[w.length-1]);fitTeam();},today(){const w=days();setDay(D.today<w[0]?w[0]:D.today>w[w.length-1]?w[w.length-1]:D.today);fitTeam();},
-  mprev(){setMon(-1);},mnext(){setMon(1);},all(){S.all=true;update();S.all=false;},closeS(){S.sta='';update();q('#tkSide').scrollTop=0;},xls,rl(){S.yaw-=.4;draw3();},rr(){S.yaw+=.4;draw3();},
+  crew(){S.crew=!S.crew;update();const r=plan(S.date,S.team);if(S.crew&&r)crewLoad(r);},crewR(){const r=plan(S.date,S.team);CREW[S.proj+'|'+r]=null;update();crewLoad(r);},mprev(){setMon(-1);},mnext(){setMon(1);},all(){S.all=true;update();S.all=false;},closeS(){S.sta='';update();q('#tkSide').scrollTop=0;},xls,rl(){S.yaw-=.4;draw3();},rr(){S.yaw+=.4;draw3();},
   coord(){const s=X.by.get(S.sta);S.pick={lat:s[7],lon:s[8]};map.cx=wx(s[8]);map.cy=wy(s[7]);map.k=Math.max(map.k,30);update();if(ph())q('#tkStage').scrollIntoView({behavior:'smooth',block:'start'});},
   gps(b){b.disabled=true;navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;if(!S.pick)return;S.pick.lat=+p.coords.latitude.toFixed(6);S.pick.lon=+p.coords.longitude.toFixed(6);map.cx=wx(S.pick.lon);map.cy=wy(S.pick.lat);map.draw();picked();toast(T(`ได้ตำแหน่งแล้ว คลาดเคลื่อนราว ${Math.round(p.coords.accuracy)} เมตร`,`Position found, accurate to about ${Math.round(p.coords.accuracy)} m`),true);},()=>{b.disabled=false;toast(T('อ่านตำแหน่งไม่ได้ เปิดสิทธิ์ตำแหน่งแล้วลองอีกครั้ง','Could not read your location. Allow location access and try again'),false);},{enableHighAccuracy:true,timeout:15000});},
   async saveC(b){const c=S.sta,k=S.pick;b.disabled=true;const r=await send('coord',{code:c,lat:k.lat,lon:k.lon},T('บันทึกพิกัดแล้ว','Position saved'));b.disabled=false;if(r){const s=X.by.get(c);s[7]=k.lat;s[8]=k.lon;s[9]=2;S.pick=null;update();}}
 };
 host.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a],[data-go],[data-p],[data-ed],[data-mode],[data-t],[data-r],[data-ask],[data-hl],[data-s],[data-c],[data-fl],[data-dv]');if(!b||b.disabled||b.closest('#tkSvg'))return;const d=b.dataset;
+  const b=e.target.closest('[data-a],[data-go],[data-p],[data-ed],[data-mode],[data-t],[data-r],[data-ask],[data-w],[data-hl],[data-s],[data-c],[data-fl],[data-dv]');if(!b||b.disabled||b.closest('#tkSvg'))return;const d=b.dataset;
   if(d.a)A[d.a](b);else if(d.go)go(d.go);else if(d.p)open1(d.p);
   else if(d.ed){const p=D.projects.find(x=>x.id===d.ed);S.form=Object.assign({},p);S.pick={lat:p.lat,lon:p.lon};update();}
-  else if(d.mode){S.mode=d.mode;S.sta=S.ask=S.hl='';S.team=0;S.pick=null;update();fitTeam();}
+  else if(d.w!==undefined){const l=spl(q('#tkWho').value),i=l.indexOf(d.w);i<0?l.push(d.w):l.splice(i,1);S.who=q('#tkWho').value=l.join(', ');b.setAttribute('aria-pressed',i<0);}
+  else if(d.mode){S.who=null;S.crew=false;S.mode=d.mode;S.sta=S.ask=S.hl='';S.team=0;S.pick=null;update();fitTeam();}
   else if(d.ask){S.ask=S.ask===d.ask?'':d.ask;update();const n=q('#tkNote');if(n)n.focus();}
   else if(d.hl){S.hl=S.hl===d.hl?'':d.hl;update();}
-  else if(d.t){const t=+d.t;S.team=S.team===t?0:t;S.ask='';update();fitTeam();q('#tkSide').scrollTop=0;}
+  else if(d.t){const t=+d.t;S.team=S.team===t?0:t;S.ask='';S.who=null;S.crew=false;update();fitTeam();q('#tkSide').scrollTop=0;}
   else if(d.r!==undefined)record(b,d.r);
   else if(d.s){const s=X.by.get(d.s);map.cx=wx(s[8]);map.cy=wy(s[7]);map.k=Math.max(map.k,14);pickSta(d.s);}
-  else if(d.c){const[day,t]=d.c.split('|');S.date=day;S.team=+t;S.sta=S.ask='';S.mode='plan';update();fitTeam();q('#tkTop').scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(d.c){const[day,t]=d.c.split('|');S.date=day;S.team=+t;S.who=null;S.crew=false;S.sta=S.ask='';S.mode='plan';update();fitTeam();q('#tkTop').scrollIntoView({behavior:'smooth',block:'start'});}
   else if(d.fl!==undefined)go('f',{floor:+d.fl,dev:''});else if(d.dv!==undefined){S.dev=d.dv;update();q('#tkSide').scrollTop=0;}
 });
 host.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-dv]')){e.preventDefault();S.dev=e.target.dataset.dv;update();}});
-host.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.f;if(k&&S.form)S.form[k]=e.target.value;});
+host.addEventListener('input',e=>{if(e.target.id==='tkWho'){S.who=e.target.value;const h=new Set(spl(S.who));host.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',h.has(b.dataset.w)));}const k=e.target.dataset&&e.target.dataset.f;if(k&&S.form)S.form[k]=e.target.value;});
 host.addEventListener('change',e=>{const t=e.target,w=S.lv==='p'?days():[];if(t.id==='tkDate'&&t.value){t.blur();setDay(t.value<w[0]?w[0]:t.value>w[w.length-1]?w[w.length-1]:t.value);fitTeam();}else if(t.id==='tkRound'){t.disabled=true;replan(S.team,S.date,t.value);}});
 
 /* ---------- เมนูซ้าย ---------- */
@@ -1150,7 +1178,7 @@ setSide=function(side){
   document.querySelectorAll('#mainNav .tab').forEach(x=>x.classList.remove('active'));omClearPanels();host.classList.add('active');window.scrollTo(0,0);render(true);load();
 };
 const _sl=setLang;setLang=function(){_sl.apply(this,arguments);if(OMS.side==='track'&&D&&!typing())render(true);};
-const _lo=doLogout;doLogout=function(){D=X=map=null;Object.assign(S,{lv:'th',proj:'',date:'',team:0,sta:'',sel:'',mode:'plan',form:null,pick:null,ask:'',hl:''});for(const k in HIST)delete HIST[k];host.innerHTML='';return _lo.apply(this,arguments);};
+const _lo=doLogout;doLogout=function(){D=X=map=null;Object.assign(S,{lv:'th',proj:'',date:'',team:0,sta:'',sel:'',mode:'plan',form:null,pick:null,ask:'',hl:'',who:null});for(const k in HIST)delete HIST[k];for(const k in CREW)delete CREW[k];host.innerHTML='';return _lo.apply(this,arguments);};
 })();
 </script>
 
