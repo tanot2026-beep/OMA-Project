@@ -298,7 +298,7 @@ function loadLib(k){
 }
 /* Phase 95 (ความเร็ว): BOOT = คำตอบที่ได้มาแล้วในคำขอเดียว ป้อนให้ตัวโหลดเดิมใช้แทนการยิงแยก · WRITES = จำนวนครั้งที่เขียน ใช้กันข้อมูลเก่ามาทับของที่เพิ่งบันทึก */
 let BOOT=null,WRITES=0,WRITING=0;
-const READ_ACT=/^(get|list|verifyToken$|login$|boot$|fetch|cmmsWork$|dnGet$|export|generateReport$|sendIssueSummary$|acceptPdpa$)/;
+const READ_ACT=/^(get|list|verifyToken$|login$|boot$|fetch|cmmsWork$|trackGet$|dnGet$|export|generateReport$|sendIssueSummary$|acceptPdpa$)/;
 async function api(action,payload={}){
   if(BOOT&&BOOT[action]&&!Object.keys(payload).length)return BOOT[action];
   if(READ_ACT.test(action))return apiSend(action,payload);
@@ -452,7 +452,7 @@ function applyRoleVisibility(){
   if(master)renderMaster();
 }
 
-const PAGE_LABELS={overview:'Overview',add:'Add Record',records:'Records',master:'Master Data',users:'Manage Users',delete:'Delete Button',qrScan:'Scan/Print QR'};
+const PAGE_LABELS={overview:'Overview',add:'Add Record',records:'Records',track:'Project map',master:'Master Data',users:'Manage Users',delete:'Delete Button',qrScan:'Scan/Print QR'};
 let _pagePerms={};
 function renderPagePermUI(){
   const box=$('#pagePermContainer'); if(!box) return;
@@ -2667,7 +2667,7 @@ function pageRestore(){
   try{const p=JSON.parse(sessionStorage.getItem(pageKey())||'null');if(!p)return;
     if(p.side==='oma')return;   // หน้างาน OMA มีตัวจำของเดิมอยู่แล้ว
     OMS.stay=true;const t=p.tab&&document.querySelector(`#mainNav .tab[data-tab="${CSS.escape(p.tab)}"]`);if(t&&getComputedStyle(t).display!=='none')t.click();
-    if(p.side==='cmms'||p.side==='users'){if(p.side==='cmms')CMS.tab=+p.ct||0;setSide(p.side);}
+    if(p.side==='cmms'||p.side==='users'||p.side==='track'){if(p.side==='cmms')CMS.tab=+p.ct||0;setSide(p.side);}
   }catch(e){console.warn(e);}
 }
 $('#openImportExcelBtn')?.addEventListener('click',()=>{ $('#importExcelModal').style.display='flex'; });
@@ -5248,13 +5248,14 @@ function setSide(side){
 }
 function paintOmaNav(){
   omBuild();
-  const on=canSeeOma(),us=canSeeUsers();
-  document.querySelectorAll('#sideNav .side-item').forEach(b=>{const d=b.dataset.side;b.hidden=d==='users'?!us:(d==='doc'?false:!on);});
-  $('#sideNav').classList.toggle('nav-off',!(on||us));document.body.classList.toggle('has-side',on||us);
+  const on=canSeeOma(),us=canSeeUsers(),tr=hasPagePerm('track');
+  document.querySelectorAll('#sideNav .side-item').forEach(b=>{const d=b.dataset.side;b.hidden=d==='users'?!us:d==='track'?!tr:(d==='doc'?false:!on);});
+  $('#sideNav').classList.toggle('nav-off',!(on||us||tr));document.body.classList.toggle('has-side',on||us||tr);
   if(on&&!OMS.restored){OMS.restored=true;const l=omLoad();if(l&&l.side==='oma'&&OM_TASKS.some(t=>t.c===l.task)){OMS.group=l.group;OMS.task=l.task;setTimeout(()=>{try{if(canSeeOma()&&!OMS.stay)setSide('oma');}catch(e){}},400);}}
   if(!on)OMS.restored=false;
   if(!on&&(OMS.side==='oma'||OMS.side==='cmms'))setSide('doc');
   if(!us&&OMS.side==='users')setSide('doc');
+  if(!tr&&OMS.side==='track')setSide('doc');
 }
 
 /* ค้นหางาน: พิมพ์ชื่อ ระบบ หรือคำในรายละเอียด แล้วเลือกผลเพื่อข้ามไปหน้านั้น */
@@ -6868,7 +6869,7 @@ async function tmLoad(month){
 })();
 
 /* เลขรุ่นเล็ก ๆ ท้ายหน้า — ใช้เช็กว่าอัปโหลดไฟล์ชุดล่าสุดขึ้นจริงหรือยัง (ทุกครั้งที่ส่งงานใหม่เลขนี้จะเปลี่ยน) */
-const APP_BUILD='Phase 97 · 25 Dec 2026';
+const APP_BUILD='Phase 98 · 26 Dec 2026';
 (function(){const m=document.querySelector('main');if(!m||document.getElementById('buildTag'))return;const d=document.createElement('div');d.id='buildTag';d.textContent='Build: '+APP_BUILD;m.parentNode.insertBefore(d,m.nextSibling);try{console.info('OMA build',APP_BUILD);}catch(e){}})();
 
 /* ── Phase 40: each project gets its own planet in the report-loading animation ── */

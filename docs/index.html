@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
-<link rel="stylesheet" href="styles.css?v=1798201783980">
+<link rel="stylesheet" href="styles.css?v=1798288546160">
 <style>
 /* ธีม OMA: สี มุม และแท็บแบบเดียวกับ Project List / KPI / Finance · ลบไฟล์นี้และบรรทัด include("theme") ใน index = กลับธีมเดิม */
 :root{
@@ -144,6 +144,7 @@
 <!-- ══════════════════════ TABS ════════════════════════════ -->
 <div class="side-nav nav-off" id="sideNav" role="tablist" aria-label="Sections">
   <button type="button" role="tab" class="side-item active" data-side="doc">Report documents</button>
+  <button type="button" role="tab" class="side-item" data-side="track" hidden>Project map</button>
   <button type="button" role="tab" class="side-item" data-side="oma">OMA task management</button>
   <button type="button" role="tab" class="side-item" data-side="cmms">CMMS data</button>
   <button type="button" role="tab" class="side-item" data-side="users" hidden>User management</button>
@@ -163,6 +164,7 @@
 <div id="oqBar" class="oq-bar" style="display:none" role="status"><span id="oqText"></span><span class="oq-actions"><button type="button" class="btn btn-soft" id="oqViewBtn">View</button><button type="button" class="btn btn-primary" id="oqSyncBtn">Send now</button></span></div>
 <main>
 
+<section class="panel" id="panel-track"></section>
 <!-- ══════ PANEL: DASHBOARD ══════ -->
 <section class="panel active" id="panel-dash">
   <div class="panel-title">Project Equipment Overview</div>
@@ -638,7 +640,7 @@
   </div>
 </div>
 
-<script src="script.js?v=1798201783980"></script>
+<script src="script.js?v=1798288546160"></script>
 <style>
 #wr{--w-pm:#2F6BF0;--w-cm:#D97706;--w-cl:#0E9384;--w-rf:#7C5CF5;--w-ro:#DB2777;--w-ot:#8D97A5;--w-a0:#2E9E6B;--w-a1:#B58A00;--w-a2:#D9622B;--w-a3:#B42318}
 :root[data-theme="dark"] #wr{--w-pm:#4A7DF5;--w-cm:#C97A12;--w-cl:#16998A;--w-rf:#8B6DF8;--w-ro:#DB4B8B;--w-a3:#E5574B}
@@ -774,6 +776,369 @@ function build(){
 }
 const _b=cmBuild;cmBuild=function(){const was=CMS.built;_b();if(!was)build();};
 const _o=cmOpenTab;cmOpenTab=function(i){_o(i);if(i===TAB&&host){const n=$('#cmTabs'),t=n.querySelector('.tab.active');if(t)n.scrollLeft+=t.getBoundingClientRect().right-n.getBoundingClientRect().right+24;if(D)draw();load();}};
+})();
+</script>
+
+<style>
+/* หน้าแผนที่โครงการ · ลบไฟล์นี้และบรรทัด include("trackpage") ใน index = เอาหน้านี้ออก */
+#panel-track{--tk-ok:#15803D;--tk-part:#B45309;--tk-miss:#B91C1C;--tk-blue:#1D6FB8}
+:root[data-theme="dark"] #panel-track{--tk-ok:#5BD08F;--tk-part:#F0B35A;--tk-miss:#FF8A80;--tk-blue:#7DB8F0}
+#panel-track [hidden]{display:none!important}
+.tk-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 14px}.tk-top h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.3}.tk-grow{flex:1;min-width:0}
+.tk-cr{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13.5px;color:var(--ink-faint);width:100%}.tk-cr button{min-height:32px;padding:2px 8px;margin-left:-8px;border-radius:8px;color:var(--tk-blue);font-weight:600}.tk-cr button:hover{background:var(--surface-2)}.tk-cr button+span{margin:0 8px 0 0}.tk-cr span+button{margin-left:-8px}
+.tk-day{display:flex;gap:6px;align-items:center}.tk-day .btn{min-width:44px;min-height:42px;padding:0 12px;font-size:16px}.tk-day input{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}.tk-day .tk-now{font-size:14px}
+.tk-seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--surface-2)}.tk-seg button{min-height:38px;padding:4px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-soft)}.tk-seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.tk-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}.tk-k>*{display:block;text-align:left;font:inherit;color:inherit;padding:12px 16px;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.tk-k span{display:block;font-size:13px;color:var(--ink-soft)}.tk-k b{display:block;font-size:26px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}.tk-k small{display:block;font-size:12.5px;color:var(--ink-faint)}.tk-k button:hover{border-color:var(--ink-faint)}.tk-k button[aria-pressed=true]{border-color:var(--accent-fill)}
+.tk-split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.tk-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0}.tk-card h3{margin:0;font-size:16px;font-weight:700}.tk-card h4{margin:14px 0 4px;font-size:14px;font-weight:700}
+.tk-stage{position:relative;height:min(70vh,660px);min-height:440px;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line-soft);background:#f4f2ec}.tk-stage canvas,.tk-stage svg.tk-full{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.tk-stage.pick canvas{cursor:crosshair}
+.tk-side{max-height:min(70vh,660px);overflow:auto}.tk-side.free{max-height:none}
+.tk-z{position:absolute;right:12px;bottom:34px;display:grid;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(16,19,23,.2);overflow:hidden}.tk-z button{width:44px;height:42px;font-size:20px;color:#101317}.tk-z button+button{border-top:1px solid #e6e8ec}.tk-z button:hover{background:#f1f2f4}
+.tk-attr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);color:#4a4f57;font-size:11.5px;padding:2px 8px;border-radius:8px 0 0 0;max-width:100%}
+.tk-lg{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.94);color:#2b3038;border-radius:12px;padding:9px 12px;font-size:12.5px;box-shadow:0 2px 10px rgba(16,19,23,.14);pointer-events:none}.tk-lg span{display:flex;align-items:center;gap:7px}.tk-lg i{width:12px;height:12px;border-radius:50%;flex:none}
+.tk-pin{position:absolute;width:216px;text-align:left;background:#fff;color:#101317;border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(16,19,23,.2);font-size:13px;line-height:1.45}.tk-pin:hover{box-shadow:0 6px 22px rgba(16,19,23,.3)}.tk-pin b{display:block;font-size:14px}
+.tk-m{display:block;height:7px;border-radius:6px;background:var(--line-soft);overflow:hidden;margin:6px 0 4px}.tk-pin .tk-m{background:#e6e8ec}.tk-m i{display:block;height:100%;border-radius:6px;background:var(--accent-fill)}.tk-m.t i{background:#8d97a5}
+.tk-row{display:flex;gap:11px;width:100%;align-items:center;text-align:left;font:inherit;color:inherit;padding:11px 8px;border-bottom:1px solid var(--line-soft);font-size:14px;line-height:1.45;min-height:52px}.tk-row{border-radius:0}.tk-row:hover{background:var(--surface-2)}.tk-row[aria-expanded=true]{background:var(--surface-2);border-radius:10px 10px 0 0}.tk-row small{display:block;font-size:12.5px;color:var(--ink-soft)}
+.tk-dot{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}.tk-dot.s{width:14px;height:14px}
+.tk-in{padding:10px 8px 16px;border-bottom:1px solid var(--line-soft);font-size:14px}.tk-in ol{margin:0 0 10px;padding:0;list-style:none}.tk-in li{display:flex;gap:9px;padding:5px 0;line-height:1.4}.tk-in li>i{flex:none;font-style:normal;width:20px;color:var(--ink-faint);text-align:right}
+.tk-l{color:var(--tk-blue);font-weight:600;text-align:left;font-size:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tk-tag{display:inline-block;white-space:nowrap;border-radius:7px;padding:2px 9px;font-size:12.5px;font-weight:600;background:var(--surface-2);color:var(--ink-soft)}.tk-tag.done{background:color-mix(in srgb,var(--tk-ok) 14%,transparent);color:var(--tk-ok)}.tk-tag.part{background:color-mix(in srgb,var(--tk-part) 14%,transparent);color:var(--tk-part)}.tk-tag.miss{background:color-mix(in srgb,var(--tk-miss) 13%,transparent);color:var(--tk-miss)}.tk-tag.none{background:none;box-shadow:inset 0 0 0 1px var(--ink-faint)}
+.tk-pin .tk-tag.done{background:#E2F3E9;color:#15703A}
+.tk-ch{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.tk-ch .btn{min-height:42px;padding:6px 14px;font-size:14px}.tk-ch .btn[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#panel-track textarea,#panel-track .tk-f input,#panel-track .tk-f select,#panel-track .tk-f textarea{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}#panel-track textarea{min-height:64px;margin:6px 0 8px;resize:vertical}
+.tk-f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}.tk-f label{font-size:13px;font-weight:600;color:var(--ink-soft);display:grid;gap:4px;align-content:start}.tk-f .w{grid-column:1/-1}
+.tk-n{font-size:13px;color:var(--ink-soft);line-height:1.5}.tk-n.b{padding:10px 12px;border-radius:10px;background:var(--surface-2);margin:10px 0}
+.tk-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0;font-size:14px}.tk-dl dt{color:var(--ink-soft)}.tk-dl dd{margin:0;overflow-wrap:anywhere}
+.tk-j{border-left:3px solid var(--line);padding:3px 0 3px 11px;margin:9px 0;font-size:13.5px;line-height:1.5}.tk-j.o{border-color:var(--tk-miss)}.tk-j.h{border-color:var(--tk-part)}
+.tk-hd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.tk-tb{overflow-x:auto;overscroll-behavior-x:contain}.tk-tb table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+.tk-tb th{font-size:12.5px;font-weight:600;color:var(--ink-soft);background:none;padding:2px 0;min-width:46px;text-align:center;line-height:1.3;border:0}.tk-tb th.on{color:var(--accent)}.tk-tb td{padding:0;border:0;background:none}.tk-tb td:first-child,.tk-tb th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;padding-right:10px;white-space:nowrap;text-align:left;font-size:13.5px}.tk-tb tbody tr:hover{background:none}
+.tk-c{display:block;width:100%;min-width:46px;min-height:34px;border-radius:8px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--ink-soft)}.tk-c.done{background:#2F9A60;color:#fff}.tk-c.part{background:#FFD479;color:#4A3000}.tk-c.miss{background:#C53A32;color:#fff}.tk-c.none{background:none;box-shadow:inset 0 0 0 1px var(--ink-faint);color:var(--ink)}.tk-c.cur{outline:2px solid var(--ink);outline-offset:1px}
+.tk-tip{position:fixed;z-index:9000;max-width:280px;background:#101317;color:#fff;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:pre-line;pointer-events:none}
+.tk-ex{display:flex;gap:10px;align-items:center;background:#FFF4D6;color:#5A3E00;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+.tk-sk{border-radius:10px;background:linear-gradient(90deg,var(--line-soft) 25%,var(--surface-2) 45%,var(--line-soft) 65%);background-size:300% 100%;animation:tksk 1.4s linear infinite}@keyframes tksk{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){.tk-sk{animation:none}}
+#panel-track button:focus-visible,#panel-track input:focus-visible,#panel-track select:focus-visible,#panel-track textarea:focus-visible,#panel-track g[tabindex]:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}
+@media(max-width:1180px){.tk-split{grid-template-columns:minmax(0,1fr) 330px}}
+@media(max-width:900px){.tk-split{grid-template-columns:minmax(0,1fr)}.tk-side{max-height:none}.tk-stage{height:46vh;min-height:310px}.tk-k{grid-template-columns:repeat(2,minmax(0,1fr))}.tk-k>:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}.tk-k>:last-child b{order:2;margin-left:auto}.tk-k>:last-child small{order:3}}
+@media(max-width:560px){.tk-top h2{font-size:19px}.tk-k{gap:8px}.tk-k>*{padding:10px 12px}.tk-k b{font-size:23px}.tk-day{width:100%}.tk-day input{flex:1;min-width:0}.tk-seg{width:100%}.tk-seg button{flex:1}.tk-card{padding:14px}.tk-pin{width:172px;font-size:12.5px;padding:8px 10px}.tk-lg{font-size:12px;padding:7px 10px;left:8px;top:8px}.tk-attr{font-size:10.5px}}
+</style>
+<script>
+/* แผนที่โครงการ: ประเทศ → โครงการ (แผนรายวัน / งานซ่อมค้าง) → ตัวอย่างอาคาร 3D → ชั้นและอุปกรณ์ · ฝั่งเซิร์ฟเวอร์อยู่ใน TrackMap */
+(function(){
+const host=document.getElementById('panel-track');if(!host)return;
+const T=(th,en)=>LANG==='th'?th:en,q=s=>host.querySelector(s),ph=()=>innerWidth<=900;
+const MAP=/(^|\.)google(usercontent)?\.com$/.test(location.hostname)?'https://oma-project.vercel.app/map/':'map/';   // พื้นแผนที่ (ถนน แม่น้ำ จังหวัด) เป็นข้อมูลสาธารณะ
+const TC=['','#1a5fd0','#d2480a','#1e8a3c','#9a2fb0','#077587','#c2185b','#7a5700','#5b3cc4','#3f464d','#4f7f08'];
+const SY=()=>T('น้ำท่วมถนน|ระดับน้ำคลอง|ฝน|อัตราการไหล|สูบน้ำ|อุโมงค์','Road flood|Canal level|Rain|Flow rate|Pumping|Tunnel').split('|');
+const SN=s=>({done:T('เสร็จแล้ว','Done'),part:T('เสร็จบางส่วน','Partly done'),miss:T('ไม่ได้ทำ','Not done'),plan:T('รอทำ','Upcoming'),none:T('ยังไม่บันทึก','No result yet')})[s];
+const tag=s=>`<span class="tk-tag ${s}">${SN(s)}</span>`,nf=n=>Number(n||0).toLocaleString('en-US');
+const dt=k=>new Date(k+'T12:00:00'),dl=(k,o)=>dt(k).toLocaleDateString(LANG==='th'?'th-TH':'en-GB',o||{day:'numeric',month:'short',year:LANG==='th'?'2-digit':'numeric'}),WD={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+const ago=k=>Math.round((dt(D.today)-dt(k))/864e5);
+const S={lv:'th',proj:'',date:'',team:0,sta:'',mode:'plan',floor:0,dev:'',yaw:-0.6,gap:11,form:null,pick:null,all:false};
+let D=null,X=null,map=null,busy=null,err='';const base={},HIST={};
+
+/* ---------- ข้อมูล ---------- */
+const kvk=()=>'track:'+((AUTH.user&&AUTH.user.username)||'');
+async function load(){
+  if(busy)return busy;
+  return busy=(async()=>{
+    let c=null;if(!D){try{c=await KV.get(kvk());}catch(e){}if(c&&c.v&&Date.now()-(c.sv||0)<8*3600e3&&c.d){D=c.d;index();render(true);}}
+    const r=await api('trackGet',{op:'load',v:D?D.v:''}).catch(()=>null);
+    if(!r||!r.ok){err=(r&&r.message)||T('โหลดข้อมูลไม่สำเร็จ','Could not load the data');if(!D)render(true);else toast(err,false);return;}
+    err='';if(r.same)return;const first=!D;D=r;index();try{KV.set(kvk(),{sv:Date.now(),v:r.v,d:r});}catch(e){}
+    if(OMS.side==='track'&&!typing())render(first);
+  })().finally(()=>{busy=null;});
+}
+const typing=()=>{const a=document.activeElement;return !!(S.form||S.pick||(a&&host.contains(a)&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)));};
+function index(){
+  X={by:new Map(),rd:{},days:{}};
+  D.st.forEach(s=>{X.by.set(s[1],s);const P=X.rd[s[0]]=X.rd[s[0]]||{},r=P[s[5]]=P[s[5]]||{t:s[4],s:[]};r.s.push(s);});
+  Object.values(X.rd).forEach(P=>Object.values(P).forEach(r=>r.s.sort((a,b)=>a[6]-b[6])));
+  Object.keys(D.plan).forEach(p=>{X.days[p]=Object.keys(D.plan[p]).sort();});
+}
+const pj=()=>D.projects.find(p=>p.id===S.proj),days=()=>X.days[S.proj]||[],teams=p=>[...new Set(D.st.filter(s=>s[0]===p).map(s=>s[4]))].sort((a,b)=>a-b),plan=(d,t)=>((D.plan[S.proj]||{})[d]||{})[t]||'',rnd=r=>(X.rd[S.proj]||{})[r]||{s:[]};
+const act=(p,d,t)=>D.actual[p+'_'+d+'_'+t],stat=(p,d,t)=>{const a=act(p,d,t);return a?a.s:d<D.today?'none':'plan';};
+const fix=c=>(D.jobs[c]||[0])[0],pmIn=(c,ym)=>((D.jobs[c]||[])[3]||[]).find(x=>x.slice(0,7)===ym);
+function sum(p,ok){const o={n:0,due:0,done:0,bad:0,none:0};(X.days[p]||[]).filter(ok).forEach(d=>Object.keys(D.plan[p][d]).forEach(t=>{const s=stat(p,d,t);o.n++;if(d<D.today||s!=='plan')o.due++;if(s==='done')o.done++;if(s==='part'||s==='miss')o.bad++;if(s==='none')o.none++;}));return o;}
+async function send(op,p,okText,undo){
+  const r=await api('trackSave',Object.assign({op},p)).catch(()=>null);
+  if(!r||!r.ok){toast(_tx((r&&r.message)||'')||T('บันทึกไม่สำเร็จ ลองอีกครั้ง','Could not save. Try again'),false);return null;}
+  try{KV.set(kvk(),{});}catch(e){}D.v='';if(okText)toast(okText,true,undo);return r;
+}
+
+/* ---------- แผนที่ ---------- */
+const wx=lon=>(lon-100.5)*1000,merc=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI,M0=merc(13.75),wy=l=>-(merc(l)-M0)*1000;
+const unX=x=>x/1000+100.5,unY=y=>(Math.atan(Math.exp((M0-y/1000)*Math.PI/180))-Math.PI/4)*360/Math.PI;
+const line=(path,pts,close)=>{pts.forEach((p,i)=>i?path.lineTo(wx(p[0]),wy(p[1])):path.moveTo(wx(p[0]),wy(p[1])));if(close)path.closePath();};
+const dec=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/1e5,y/1e5]);}return o;};
+const PREP={
+  thailand(j){const o={nb:new Path2D(),th:new Path2D(),prov:{}};j.nb.forEach(([,rs])=>rs.forEach(r=>line(o.nb,r,1)));j.prov.forEach(([n,rs])=>{const p=o.prov[n]=new Path2D();rs.forEach(r=>{line(p,r,1);line(o.th,r,1);});});return o;},
+  bkk(j){const P=()=>new Path2D(),o={water:P(),canal:P(),river:P(),dist:P(),road:[P(),P(),P(),P(),P()],rail:{},stn:j.stn,lab:[]};
+    j.water.forEach(i=>i.forEach(r=>line(o.water,dec(r),1)));j.canals.forEach(l=>line(o.canal,l));j.river.forEach(l=>line(o.river,l));
+    j.dist.forEach(([n,rs])=>{const list=typeof rs[0][0]==='number'?[rs]:rs;list.forEach(r=>line(o.dist,typeof r[0][0]==='number'?r:r[0],1));const r=typeof list[0][0][0]==='number'?list[0]:list[0][0];let a=0,b=0;r.forEach(p=>{a+=p[0];b+=p[1];});o.lab.push([n,a/r.length,b/r.length]);});
+    j.roads.forEach(([c,,g])=>line(o.road[Math.min(c,4)],dec(g)));j.rail.forEach(([c,g])=>line(o.rail[c]||(o.rail[c]=P()),dec(g)));return o;},
+  minor(j){const p=new Path2D();j.forEach(([,,g])=>line(p,dec(g)));return p;}
+};
+function ground(n){   // โหลดเฉพาะส่วนที่ระดับนั้นใช้ โหลดเสร็จแล้ววาดซ้ำเอง
+  const b=base[n]||(base[n]={});if(b.v||b.w)return b.v;b.w=1;
+  fetch(MAP+n+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(j=>{b.v=PREP[n](j);if(map)map.draw();}).catch(e=>{console.warn('map',n,e);setTimeout(()=>{b.w=0;},15000);});
+}
+function makeMap(el,draw,box){
+  el.insertAdjacentHTML('afterbegin',`<canvas role="img" aria-label="${T('แผนที่ ลากเพื่อเลื่อน กดปุ่มบวกลบเพื่อซูม รายการเดียวกันอยู่ในแผงข้างแผนที่','Map. Drag to move, use plus and minus to zoom. The same items are listed beside the map')}"></canvas><div class="tk-z"><button type="button" data-z="1.6" aria-label="${T('ซูมเข้า','Zoom in')}">+</button><button type="button" data-z="0.625" aria-label="${T('ซูมออก','Zoom out')}">−</button><button type="button" data-z="0" aria-label="${T('ดูทั้งหมด','Show all')}">⤢</button></div>`);
+  const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),m={cx:0,cy:0,k:1,w:0,h:0,hits:[],el};
+  m.X=lon=>(wx(lon)-m.cx)*m.k+m.w/2;m.Y=lat=>(wy(lat)-m.cy)*m.k+m.h/2;
+  m.fit=(b,pad=30)=>{const x0=wx(b[0]),x1=wx(b[2]),y0=wy(b[3]),y1=wy(b[1]);m.cx=(x0+x1)/2;m.cy=(y0+y1)/2;m.k=Math.min((m.w-2*pad)/(x1-x0||1),(m.h-2*pad)/(y1-y0||1),25);m.draw();};
+  let raf=0;m.draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!cv.isConnected||!m.w)return;const r=devicePixelRatio||1;ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,m.w,m.h);m.hits=[];
+    draw(ctx,m,()=>ctx.setTransform(r*m.k,0,0,r*m.k,r*(m.w/2-m.cx*m.k),r*(m.h/2-m.cy*m.k)),()=>ctx.setTransform(r,0,0,r,0,0));
+    if(S.pick&&S.pick.lat!=null)disc(ctx,m.X(S.pick.lon),m.Y(S.pick.lat),10,'#DC2828','#fff',3);});};
+  const size=()=>{const r=devicePixelRatio||1,first=!m.w,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;m.w=w;m.h=h;cv.width=w*r;cv.height=h*r;if(first)m.fit(box);else m.draw();};
+  const zoom=(f,x=m.w/2,y=m.h/2)=>{const k=Math.max(.02,Math.min(120,m.k*f)),a=m.cx+(x-m.w/2)/m.k,b=m.cy+(y-m.h/2)/m.k;m.k=k;m.cx=a-(x-m.w/2)/k;m.cy=b-(y-m.h/2)/k;m.draw();};
+  el.querySelector('.tk-z').onclick=e=>{const z=e.target.dataset.z;if(z===undefined)return;+z?zoom(+z):m.fit(box);};
+  const pts=new Map();let moved=0;const at=e=>{const b=cv.getBoundingClientRect(),z=b.width/m.w||1;return[(e.clientX-b.left)/z,(e.clientY-b.top)/z];};
+  const hit=(x,y,g=4)=>{let best=null,bd=1e9;m.hits.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r+g&&d<bd){bd=d;best=h;}});return best;};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e));if(pts.size===1)moved=0;};
+  cv.onpointermove=e=>{const p=at(e),o=pts.get(e.pointerId);if(!o){const h=S.pick?null:hit(...p);cv.style.cursor=S.pick?'':h?'pointer':'grab';tip(e,h&&h.tip);return;}
+    if(pts.size===2){const[a,b]=[...pts.values()],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts.set(e.pointerId,p);const[c,d]=[...pts.values()],d1=Math.hypot(c[0]-d[0],c[1]-d[1]);moved=9;if(d0)zoom(d1/d0,(c[0]+d[0])/2,(c[1]+d[1])/2);}
+    else{m.cx-=(p[0]-o[0])/m.k;m.cy-=(p[1]-o[1])/m.k;moved+=Math.abs(p[0]-o[0])+Math.abs(p[1]-o[1]);pts.set(e.pointerId,p);m.draw();}};
+  cv.onpointerup=e=>{pts.delete(e.pointerId);if(moved>=6)return;const p=at(e);tip(e,null);
+    if(S.pick){S.pick.lat=+unY(m.cy+(p[1]-m.h/2)/m.k).toFixed(6);S.pick.lon=+unX(m.cx+(p[0]-m.w/2)/m.k).toFixed(6);m.draw();picked();return;}
+    const h=hit(...p,e.pointerType==='touch'?14:4);if(h&&h.click)h.click();};
+  cv.onpointercancel=e=>pts.delete(e.pointerId);cv.onpointerleave=()=>tip(null,null);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...at(e));},{passive:false});
+  new ResizeObserver(()=>{if(cv.isConnected)size();}).observe(el);size();return m;
+}
+let tipEl;function tip(e,t){if(!tipEl){tipEl=document.createElement('div');tipEl.className='tk-tip';tipEl.hidden=true;document.body.appendChild(tipEl);}if(!t){tipEl.hidden=true;return;}tipEl.textContent=t;tipEl.hidden=false;tipEl.style.left=Math.min(e.clientX+14,innerWidth-290)+'px';tipEl.style.top=Math.min(e.clientY+14,innerHeight-tipEl.offsetHeight-8)+'px';}
+function label(c,t,x,y,size=12,color='#55697a',w=500){c.font=`${w} ${size}px "IBM Plex Sans Thai",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='#fffd';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);}
+function disc(c,x,y,r,fill,stroke='#fff',sw=2){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(sw){c.lineWidth=sw;c.strokeStyle=stroke;c.stroke();}}
+const grey=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return Math.max(...v)-Math.min(...v)<40;};   // รางรถไฟทั่วไปและย่านจอดเป็นสีเทา วาดเส้นบาง
+function city(c,m,world,screen){
+  const Th=ground('thailand'),B=ground('bkk'),k=m.k;c.fillStyle='#f4f2ec';c.fillRect(0,0,m.w,m.h);if(!B){label(c,T('กำลังโหลดถนนและคลอง…','Loading roads and canals…'),m.w/2,m.h-20,13);return;}
+  world();c.lineJoin=c.lineCap='round';if(Th){c.lineWidth=1/k;c.strokeStyle='#c9c4b9';c.stroke(Th.th);}
+  c.fillStyle='#a9d7f7';c.fill(B.water);c.strokeStyle='#a9d7f7';c.lineWidth=(k>3?2.5:1.3)/k;c.stroke(B.canal);c.lineWidth=Math.max(2.5,k*1.6)/k;c.stroke(B.river);
+  c.setLineDash([5/k,4/k]);c.strokeStyle='#b9b2a4';c.lineWidth=1/k;c.stroke(B.dist);c.setLineDash([]);
+  const road=(p,w,s)=>{c.lineWidth=w/k;c.strokeStyle=s;c.stroke(p);},mi=k>9&&ground('minor');
+  if(mi){road(mi,4,'#d9d5cc');road(mi,2.4,'#fff');}
+  if(k>5)[4,3].forEach(i=>{road(B.road[i],4.5,'#cfcbc2');road(B.road[i],3,'#fff');});if(k>2.5){road(B.road[2],4.5,'#cfcbc2');road(B.road[2],3,'#fff');}
+  road(B.road[1],k>2.5?4:1.6,'#f3dc92');road(B.road[0],k>2.5?5:2.4,'#efbc58');
+  c.globalAlpha=.55;for(const s in B.rail){c.strokeStyle=s;c.lineWidth=(grey(s)?.7:k>3?2.6:1.4)/k;c.stroke(B.rail[s]);}c.globalAlpha=1;screen();
+  if(k>2.2)B.lab.forEach(([n,a,b])=>label(c,n,m.X(a),m.Y(b),12,'#857d6c'));
+  if(k>7)B.stn.forEach(([n,s,a,b])=>{const x=m.X(a),y=m.Y(b);if(x<0||y<0||x>m.w||y>m.h)return;disc(c,x,y,3.5,'#fff',s,2);if(k>16)label(c,n,x,y+12,10.5);});
+}
+
+/* ---------- โครงหน้า ---------- */
+const btn=(t,a,c)=>`<button type="button" class="btn ${c||'btn-soft'}" ${a}>${t}</button>`;
+function go(lv,o){Object.assign(S,{form:null,pick:null},o,{lv});render(true);window.scrollTo(0,0);}
+function render(nav){
+  if(OMS.side!=='track')return;tip(null,null);
+  if(!D){map=null;host.innerHTML=err?`<div class="tk-card" role="alert"><h3>${T('เปิดแผนที่ไม่ได้','Could not open the map')}</h3><p class="tk-n" style="margin:6px 0 12px">${esc(_tx(err))}</p>${btn(T('ลองอีกครั้ง','Try again'),'data-a="retry"','btn-primary')}</div>`:`<div role="status" aria-label="${T('กำลังโหลด','Loading')}"><div class="tk-sk" style="height:32px;width:min(320px,70%);margin-bottom:16px"></div><div class="tk-split"><div class="tk-sk" style="height:min(70vh,660px);min-height:310px"></div><div class="tk-card">${'<div class="tk-sk" style="height:56px;margin-bottom:12px"></div>'.repeat(5)}</div></div></div>`;return;}
+  if(S.lv==='p'&&(!pj()||!X.days[S.proj]))S.lv='th';if((S.lv==='b'||S.lv==='f')&&!D.can.demo)S.lv='th';
+  if(S.lv==='p'&&!S.date){const w=days();S.date=[...w].reverse().find(d=>d<=D.today)||w[0];}
+  if(nav||!q('.tk-split')){map=null;host.innerHTML=`<div id="tkTop"></div><div class="tk-split"><div class="tk-stage" id="tkStage"></div><div class="tk-card tk-side" id="tkSide"></div></div><div id="tkBelow"></div>`;({th:buildTh,p:buildP,b:build3,f:()=>{}})[S.lv]();}
+  top();({th:sideTh,p(){sideP();below();},b:side3,f:floor})[S.lv]();q('#tkStage').classList.toggle('pick',!!S.pick);if(map)map.draw();
+}
+const update=()=>{const y=q('#tkSide'),s=y?y.scrollTop:0;render();const n=q('#tkSide');if(n)n.scrollTop=s;};
+function top(){
+  const cr=a=>`<nav class="tk-cr" aria-label="${T('ตำแหน่งที่ดูอยู่','You are here')}">`+a.map((x,i)=>x[1]?`<button type="button" data-go="${x[1]}">${esc(x[0])}</button><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(x[0])}</span>`).join('')+'</nav>',home=T('ทุกโครงการ','All projects');let h='';
+  if(S.lv==='th')h=`<div class="tk-top"><h2 class="tk-grow">${T('แผนที่โครงการ','Project map')}</h2>${D.can.edit&&!S.form?btn(T('เพิ่มโครงการ','Add project'),'data-a="new"','btn-primary'):''}</div>`;
+  else if(S.lv==='p'){
+    const p=pj(),ym=S.date.slice(0,7),m=sum(S.proj,d=>d.slice(0,7)===ym),w=days(),i=w.indexOf(S.date),F=D.st.filter(s=>s[0]===S.proj&&fix(s[1])),fn=F.reduce((a,s)=>a+fix(s[1]),0),mn=dl(ym+'-01',{month:'long'});
+    h=`<div class="tk-top">${cr([[home,'th'],[p.name]])}<h2 class="tk-grow">${S.mode==='fix'?T('งานซ่อมค้างตามสถานี','Open repairs by station'):dl(S.date,WD)}</h2><div class="tk-seg" role="group" aria-label="${T('สิ่งที่แสดงบนแผนที่','What the map shows')}"><button type="button" data-mode="plan" aria-pressed="${S.mode==='plan'}">${T('แผนรายวัน','Daily plan')}</button><button type="button" data-mode="fix" aria-pressed="${S.mode==='fix'}">${T('งานซ่อมค้าง','Open repairs')}</button></div>
+      ${S.mode==='plan'?`<div class="tk-day">${btn('‹',`data-a="prev" aria-label="${T('วันทำงานก่อนหน้า','Previous working day')}"${w[0]>=S.date?' disabled':''}`)}<input type="date" id="tkDate" value="${S.date}" min="${w[0]}" max="${w[w.length-1]}" aria-label="${T('เลือกวัน','Pick a date')}">${btn('›',`data-a="next" aria-label="${T('วันทำงานถัดไป','Next working day')}"${w[w.length-1]<=S.date?' disabled':''}`)}<button type="button" class="btn btn-soft tk-now" data-a="today">${T('วันนี้','Today')}</button></div>`:''}</div>
+      <div class="tk-k"><div><span>${T('แผนเดือน','Planned, ')}${mn}</span><b>${nf(m.n)}</b><small>${T(`ถึงกำหนดแล้ว ${nf(m.due)} งาน`,`${nf(m.due)} due so far`)}</small></div><div><span>${T('เสร็จแล้ว','Done')}</span><b style="color:var(--tk-ok)">${nf(m.done)}</b><small>${m.due?Math.round(m.done/m.due*100)+'% '+T('ของที่ถึงกำหนด','of due'):'–'}</small></div><div><span>${T('ไม่ครบหรือไม่ได้ทำ','Partly or not done')}</span><b${m.bad?' style="color:var(--tk-miss)"':''}>${nf(m.bad)}</b><small>${T('ต้องนัดทำต่อ','needs a new date')}</small></div><div><span>${T('ยังไม่บันทึกผล','No result yet')}</span><b>${nf(m.none)}</b><small>${T('เลยวันแล้ว','past due')}</small></div>
+      <button type="button" data-mode="fix" aria-pressed="${S.mode==='fix'}"><span>${T('งานซ่อมค้างจาก CMMS','Open repairs in CMMS')}</span><b${fn?' style="color:var(--tk-miss)"':''}>${nf(fn)}</b><small>${T(`${nf(F.length)} สถานี`,`${nf(F.length)} stations`)}</small></button></div>`;
+  }else h=`<div class="tk-top">${cr(S.lv==='b'?[[home,'th'],[T('อาคารตัวอย่าง','Sample building')]]:[[home,'th'],[T('อาคารตัวอย่าง','Sample building'),'b'],[T('ชั้น ','Floor ')+(S.floor+1)]])}<h2 class="tk-grow">${T('อาคารตัวอย่าง','Sample building')}${S.lv==='f'?T(' ชั้น ',', floor ')+(S.floor+1):''}</h2></div><div class="tk-ex"><b>${T('ตัวอย่าง','Sample')}</b><span>${T('อาคาร อุปกรณ์ และประวัติในหน้านี้สมมติขึ้นทั้งหมด รอแปลนและทะเบียนอุปกรณ์จริง','The building, devices and history here are all made up, until real floor plans arrive')}</span></div>`;
+  q('#tkTop').innerHTML=h;
+}
+
+/* ---------- ระดับประเทศ ---------- */
+const span=p=>p.start&&p.end?Math.max(0,Math.min(1,(dt(D.today)-dt(p.start))/((dt(p.end)-dt(p.start))||1))):null;
+const pst=p=>p.start&&D.today<p.start?['plan',T('รอเริ่ม','Not started')]:p.end&&D.today>p.end?['plan',T('สิ้นสุดแล้ว','Ended')]:['done',T('กำลังดำเนินงาน','In progress')];
+function info(p){
+  const w=X.days[p.id],s=pst(p),o=w&&sum(p.id,d=>d<=D.today),e=(typeof progressCache!=='undefined'?progressCache:[]).find(x=>x.project===(p.project||p.name)),c=span(p),bar=(v,t)=>`<span class="tk-m${t?' t':''}"><i style="width:${Math.round(v*100)}%"></i></span>`;
+  let h=`<b>${esc(p.name)}</b> <span class="tk-tag ${s[0]}">${s[1]}</span>`;
+  if(o&&o.due&&o.done+o.bad)h+=bar(o.done/o.due)+T(`งานตามแผนเสร็จ ${nf(o.done)} จาก ${nf(o.due)} (${Math.round(o.done/o.due*100)}%)`,`${nf(o.done)} of ${nf(o.due)} planned jobs done (${Math.round(o.done/o.due*100)}%)`);
+  else if(e&&e.total)h+=bar(e.done/e.total)+T(`ตรวจอุปกรณ์แล้ว ${nf(e.done)} จาก ${nf(e.total)}`,`${nf(e.done)} of ${nf(e.total)} devices inspected`);
+  else if(c!=null)h+=bar(c,1)+T(`เวลาสัญญาผ่านไป ${Math.round(c*100)}%`,`${Math.round(c*100)}% of contract time used`)+(w?T(' ยังไม่มีผลบันทึก',', no results yet'):'');
+  return h;
+}
+const open1=id=>X.days[id]?go('p',{proj:id,team:0,sta:'',mode:'plan',date:''}):(S.sel=S.sel===id?'':id,update());
+function buildTh(){
+  const few=D.projects.length<=3;
+  map=makeMap(q('#tkStage'),(c,m,world,screen)=>{
+    const G=ground('thailand');c.fillStyle='#a9d7f7';c.fillRect(0,0,m.w,m.h);if(G){world();c.lineJoin='round';c.fillStyle='#e6e4df';c.fill(G.nb);c.lineWidth=1/m.k;c.strokeStyle='#bdb9ae';c.stroke(G.nb);c.fillStyle='#fbfaf6';c.fill(G.th);c.strokeStyle='#c9c4b9';c.stroke(G.th);screen();
+      [['เชียงใหม่','Chiang Mai',98.99,18.79],['ขอนแก่น','Khon Kaen',102.83,16.43],['อุบลราชธานี','Ubon Ratchathani',104.86,15.23],['นครราชสีมา','Nakhon Ratchasima',102.1,14.97],['ชลบุรี','Chon Buri',100.98,13.36],['ภูเก็ต','Phuket',98.39,7.89],['หาดใหญ่','Hat Yai',100.47,7]].filter((x,i)=>m.w>520||i!==2&&i!==4).forEach(([a,b,lo,la])=>{disc(c,m.X(lo),m.Y(la),2.5,'#8a8577','#fff',0);label(c,T(a,b),m.X(lo),m.Y(la)-10,11.5,'#6f695c');});}
+    D.projects.forEach((p,i)=>{if(p.lat==null)return;const x=m.X(p.lon),y=m.Y(p.lat),e=few&&document.getElementById('tkPin'+i),on=S.sel===p.id;
+      if(e){const w=e.offsetWidth,h=e.offsetHeight,r=i%2,px=Math.max(6,Math.min(m.w-w-6,r?x-w-30:x+30)),py=Math.max(6,Math.min(m.h-h-26,r?y+16:y-h-24));e.style.left=px+'px';e.style.top=py+'px';e.style.visibility=x<0||y<0||x>m.w||y>m.h||S.pick?'hidden':'';if(!S.pick){c.beginPath();c.moveTo(x,y);c.lineTo(px+w/2,py+h/2);c.strokeStyle='#101317';c.lineWidth=1.5;c.stroke();}}
+      else label(c,p.name.length>28?p.name.slice(0,27)+'…':p.name,x,y-19,12.5,'#101317',700);
+      disc(c,x,y,on?10:8,X.days[p.id]?'#DC2828':'#1D6FB8','#fff',2.5);m.hits.push({x,y,r:11,tip:p.name,click:()=>open1(p.id)});});
+  },[97.2,5.6,105.8,20.5]);
+  const st=q('#tkStage');if(few)D.projects.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='tk-pin';b.id='tkPin'+i;b.innerHTML=info(p);b.onclick=()=>open1(p.id);st.appendChild(b);});
+  st.insertAdjacentHTML('beforeend',`<div class="tk-attr">${T('จังหวัด','Provinces')}: apisit/thailand.json · Natural Earth</div>`);
+}
+function sideTh(){
+  if(S.form)return formP();
+  q('#tkSide').innerHTML=`<h3>${T('โครงการ','Projects')} ${nf(D.projects.length)}</h3>`+(D.projects.map(p=>{const w=X.days[p.id],n=D.st.filter(s=>s[0]===p.id).length,o=S.sel===p.id;
+    return `<button type="button" class="tk-row" style="align-items:flex-start" data-p="${esc(p.id)}"${w?'':` aria-expanded="${o}"`}><span class="tk-dot s" style="margin-top:4px;background:${w?'#DC2828':'#1D6FB8'}"></span><span class="tk-grow">${info(p)}<small>${[esc(p.place),p.start&&p.end?dl(p.start)+' – '+dl(p.end):'',n?T(`${nf(n)} สถานี ${teams(p.id).length} ทีม`,`${nf(n)} stations, ${teams(p.id).length} teams`):''].filter(Boolean).join(' · ')}</small></span></button>`+(o?`<div class="tk-in">${p.note?`<p style="margin:0 0 10px">${esc(p.note)}</p>`:''}<p class="tk-n" style="margin-bottom:10px">${T('โครงการนี้ยังไม่มีสถานีและแผนรายวัน','This project has no stations or daily plan yet')}</p>${edBtn(p)}</div>`:w&&D.can.edit?`<div style="padding:4px 8px 10px 33px">${edBtn(p)}</div>`:'');}).join('')||`<p class="tk-n b">${T('ยังไม่มีโครงการที่คุณดูได้ ให้ผู้ดูแลกำหนดโครงการให้บัญชีนี้','No projects you can see yet. Ask the administrator to assign one')}</p>`)+
+    (D.can.demo?`<h4 style="margin-top:20px">${T('ตัวอย่างระดับอาคาร','Sample building level')}</h4><p class="tk-n" style="margin:0 0 10px">${T('ข้อมูลสมมติ เห็นเฉพาะผู้ดูแล ใช้ดูหน้าตาก่อนได้แปลนจริง','Made-up data, only administrators see it. A preview until real plans arrive')}</p>${btn(T('เปิดอาคาร 3D','Open 3D building'),'data-go="b"')}`:'');
+}
+const edBtn=p=>D.can.edit?`<button type="button" class="tk-l" data-ed="${esc(p.id)}" style="min-height:32px">${T('แก้ไขข้อมูลโครงการ','Edit project')}</button>`:'';
+function formP(){
+  const f=S.form,ns=[...new Set((typeof master!=='undefined'&&Array.isArray(master)?master:[]).map(m=>m.project).filter(Boolean))].sort(),v=k=>esc(f[k]==null?'':f[k]);
+  q('#tkSide').innerHTML=`<h3>${f.id?T('แก้ไขโครงการ','Edit project'):T('เพิ่มโครงการ','Add project')}</h3><p class="tk-n b" id="tkPk">${pkText()}</p><div class="tk-f"><label class="w">${T('ชื่อที่แสดงบนแผนที่','Name on the map')}<input data-f="name" value="${v('name')}" maxlength="200"></label><label class="w">${T('ผูกกับโครงการใน OMA Report','Linked OMA Report project')}<select data-f="project"><option value="">${T('ไม่ผูก','None')}</option>${[...new Set(ns.concat(f.project||[]))].map(n=>`<option${n===f.project?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="w">${T('สถานที่','Place')}<input data-f="place" value="${v('place')}" maxlength="200"></label><label>${T('วันเริ่ม','Start')}<input type="date" data-f="start" value="${v('start')}"></label><label>${T('วันสิ้นสุด','End')}<input type="date" data-f="end" value="${v('end')}"></label><label class="w">${T('หมายเหตุ','Note')}<textarea data-f="note" maxlength="500">${v('note')}</textarea></label></div><p class="tk-n">${T('ผูกโครงการแล้ว หัวหน้าทีมและผู้ตรวจจะเห็นเฉพาะโครงการที่ตัวเองได้รับ','Once linked, team leads and inspectors see it only if the project is assigned to them')}</p><div class="tk-ch" style="margin-top:12px">${btn(T('บันทึกโครงการ','Save project'),'data-a="saveP"','btn-primary')}${btn(T('ยกเลิก','Cancel'),'data-a="cancel"')}${f.id&&AUTH.user.role==='admin'&&!X.days[f.id]?`<button type="button" class="tk-l" data-a="delP" style="margin-left:auto;color:var(--tk-miss)">${T('ลบโครงการ','Delete')}</button>`:''}</div>`;
+}
+const pkText=()=>S.pick&&S.pick.lat!=null?T('หมุดอยู่ที่ ','Pin at ')+S.pick.lat.toFixed(5)+', '+S.pick.lon.toFixed(5)+T(' กดแผนที่อีกครั้งเพื่อย้าย','. Tap the map again to move it'):T('กดบนแผนที่ตรงที่ตั้งโครงการเพื่อปักหมุด ซูมเข้าก่อนจะแม่นขึ้น','Tap the map where the project is. Zoom in first for a better position');
+function picked(){const e=q('#tkPk');if(e)e.textContent=pkText();}
+
+/* ---------- ระดับโครงการ ---------- */
+const boxOf=a=>[Math.min(...a.map(s=>s[8]))-.006,Math.min(...a.map(s=>s[7]))-.006,Math.max(...a.map(s=>s[8]))+.006,Math.max(...a.map(s=>s[7]))+.006];
+const day=()=>Object.entries((D.plan[S.proj]||{})[S.date]||{}).map(([t,r])=>({t:+t,r,s:rnd(r).s})),AG=[['#1D6FB8',7],['#D97706',30],['#B42318',1e9]],age=c=>AG.find(a=>ago(D.jobs[c][1])<=a[1])[0];
+function buildP(){
+  const all=D.st.filter(s=>s[0]===S.proj);
+  map=makeMap(q('#tkStage'),(c,m,world,screen)=>{city(c,m,world,screen);
+    const pt=(s,fn)=>{const x=m.X(s[8]),y=m.Y(s[7]);if(x>-14&&y>-14&&x<m.w+14&&y<m.h+14)fn(x,y);},T3=s=>s[1]+' · '+SY()[s[3]]+' · '+T('ทีม ','Team ')+s[4]+'\n'+s[2],small=Math.min(4.5,2.2+m.k*.12);
+    if(S.mode==='fix'){
+      all.forEach(s=>{if(!fix(s[1]))pt(s,(x,y)=>{c.globalAlpha=.45;disc(c,x,y,small,'#8d97a5','#fff',1);c.globalAlpha=1;m.hits.push({x,y,r:small,tip:T3(s),click:()=>pickSta(s[1])});});});
+      all.filter(s=>fix(s[1])).sort((a,b)=>D.jobs[a[1]][1]<D.jobs[b[1]][1]?1:-1).forEach(s=>pt(s,(x,y)=>{const n=fix(s[1]),r=8+Math.min(5,n);disc(c,x,y,r,age(s[1]),'#fff',2);c.fillStyle='#fff';c.font='700 11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,x,y+.5);m.hits.push({x,y,r,tip:T3(s)+'\n'+T(`งานซ่อมค้าง ${n} ใบ เก่าสุด ${ago(D.jobs[s[1]][1])} วัน`,`${n} open repairs, oldest ${ago(D.jobs[s[1]][1])} days`),click:()=>pickSta(s[1])});}));
+    }else{
+      const rs=day(),on=new Set();rs.forEach(r=>r.s.forEach(s=>on.add(s[1])));
+      all.forEach(s=>{if(!on.has(s[1]))pt(s,(x,y)=>{c.globalAlpha=S.team&&s[4]!==S.team?.18:.5;disc(c,x,y,small,TC[s[4]]||'#555','#fff',1);c.globalAlpha=1;m.hits.push({x,y,r:small+1,tip:T3(s),click:()=>pickSta(s[1])});});});
+      const sel=rs.find(r=>r.t===S.team);if(sel){c.beginPath();sel.s.forEach((s,i)=>c[i?'lineTo':'moveTo'](m.X(s[8]),m.Y(s[7])));c.setLineDash([3,7]);c.lineCap='round';c.lineWidth=3.5;c.strokeStyle=TC[S.team];c.stroke();c.setLineDash([]);}
+      rs.sort((a,b)=>(a.t===S.team)-(b.t===S.team)).forEach(r=>{const g=new Map();r.s.forEach((s,i)=>{const k=s[7]+','+s[8];(g.get(k)||g.set(k,[]).get(k)).push([s,i+1]);});   // พิกัดซ้อนกันรวมเป็นหมุดเดียว
+        g.forEach(a=>pt(a[0][0],(x,y)=>{const o=r.t===S.team,rd=o?13:9;c.globalAlpha=S.team&&!o?.4:1;disc(c,x,y,rd,TC[r.t]||'#555','#fff',2.5);const t=o?(a.length>1?a[0][1]+'–'+a[a.length-1][1]:a[0][1]):r.t;c.fillStyle='#fff';c.font=`700 ${o&&a.length<2?12:10}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+.5);c.globalAlpha=1;
+          m.hits.push({x,y,r:rd+1,tip:T('ทีม ','Team ')+r.t+' · '+T('รอบ ','Round ')+r.r+'\n'+a.map(([s])=>s[1]+' '+s[2]).join('\n'),click:()=>{S.team=r.t;pickSta(a[0][0][1]);}});}));});
+    }
+    const s=S.sta&&X.by.get(S.sta);if(s&&!S.pick)pt(s,(x,y)=>{c.beginPath();c.arc(x,y,19,0,7);c.lineWidth=3;c.strokeStyle='#101317';c.stroke();});
+  },all.length?boxOf(all):[100.33,13.5,100.93,13.97]);
+  q('#tkStage').insertAdjacentHTML('beforeend','<div class="tk-lg" id="tkLg"></div><div class="tk-attr">© OpenStreetMap contributors</div>');
+}
+function pickSta(c){S.sta=c;S.pick=null;update();q('#tkSide').scrollTop=0;if(ph())q('#tkSide').scrollIntoView({behavior:'smooth',block:'start'});if(!HIST[c])hist(c);}
+async function hist(c){HIST[c]={w:1};const r=await api('trackGet',{op:'station',code:c}).catch(()=>null);HIST[c]=r&&r.ok?r:null;if(S.sta===c&&S.lv==='p'&&!typing())update();else if(!HIST[c])toast(T('โหลดประวัติสถานีไม่สำเร็จ','Could not load the station history'),false);}
+const TY=t=>({PM:T('งานตามแผน','Preventive'),CM:T('งานซ่อม','Repair'),CL:T('งานเคลม','Claim'),RF:T('ซ่อมภายใน','In-house repair'),RO:T('ส่งซ่อมภายนอก','Outside repair')})[t]||T('งานอื่น','Other');
+function job(j){const o=j[4]!=='done';return `<div class="tk-j ${o?j[4]==='hold'?'h':'o':''}"><b>${esc(j[0])}</b> ${TY(j[1])} · ${dl(j[2])}${o?` <span class="tk-tag ${j[4]==='hold'?'part':'miss'}">${j[4]==='hold'?T('พักงาน','On hold'):T('ค้าง','Open')} ${ago(j[2])} ${T('วัน','days')}</span>`:''}<br>${esc(j[5])}${j[6]?`<br><span class="tk-n">${T('แก้ไข: ','Fix: ')}${esc(j[6])}</span>`:''}${o&&j[7]?`<br><span class="tk-n">${T('เหตุที่พัก: ','On hold: ')}${esc(j[7])}</span>`:''}</div>`;}
+function station(){
+  const s=X.by.get(S.sta),nx=days().find(d=>d>=D.today&&plan(d,s[4])===s[5]),J=D.jobs[s[1]]||[0,'',0,[]],H=HIST[s[1]],co=[T('จากข้อมูลเดิม ยังไม่ได้ยืนยัน','From earlier data, not confirmed'),T('ค่าประมาณ รอยืนยัน','Estimated, needs confirming'),T('ยืนยันแล้ว','Confirmed')][s[9]];
+  if(S.pick)return `<h3>${T('ปักพิกัดสถานี ','Set position of ')}${esc(s[1])}</h3><p style="margin:4px 0">${esc(s[2])}</p><p class="tk-n b" id="tkPk">${pkText()}</p><p class="tk-n" style="margin-bottom:10px">${T('ถ้าหมุดตรงอยู่แล้ว กดบันทึกเพื่อยืนยันได้เลย','If the pin is already right, save to confirm it')}</p><div class="tk-ch">${navigator.geolocation&&!/google/.test(location.hostname)?btn(T('ใช้ตำแหน่งที่ยืนอยู่','Use where I am'),'data-a="gps"'):''}${btn(T('บันทึกพิกัด','Save position'),'data-a="saveC"','btn-primary')}${btn(T('ยกเลิก','Cancel'),'data-a="cancel"')}</div>`;
+  return `<button type="button" class="tk-l" data-a="closeS" style="min-height:36px">‹ ${S.mode==='fix'?T('รายการสถานี','Station list'):T('งานของแต่ละทีม','Team jobs')}</button><h3 style="margin-top:4px">${esc(s[2])}</h3><dl class="tk-dl"><dt>${T('รหัส','Code')}</dt><dd>${esc(s[1])}</dd><dt>${T('ระบบ','System')}</dt><dd>${SY()[s[3]]}</dd><dt>${T('ทีมและรอบ','Team, round')}</dt><dd>${T('ทีม ','Team ')}${s[4]} · ${esc(s[5])}</dd><dt>${T('รอบถัดไป','Next round')}</dt><dd>${nx?dl(nx,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}):T('ไม่มีแล้วในสัญญานี้','None left in this contract')}</dd><dt>${T('PM ล่าสุด','Last PM')}</dt><dd>${J[3][0]?dl(J[3][0])+T(' (จาก CMMS)',' (from CMMS)'):T('ไม่พบใน CMMS','Not found in CMMS')}</dd><dt>${T('พิกัด','Position')}</dt><dd>${co}</dd>${s[10]?`<dt>${T('หมายเหตุ','Note')}</dt><dd>${esc(s[10])}</dd>`:''}</dl>
+  <div class="tk-ch"><a class="btn btn-soft" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s[7]},${s[8]}">${T('นำทาง','Directions')}</a>${D.can.rec?btn(T('แก้พิกัด','Set position'),'data-a="coord"'):''}</div>
+  <h4>${T('ใบงานใน CMMS','CMMS work orders')}</h4>`+(!H||H.w?'<div class="tk-sk" style="height:64px;margin:8px 0"></div>'.repeat(2):H.jobs.length?H.jobs.slice(0,S.all?99:6).map(job).join('')+(H.jobs.length>6&&!S.all?`<button type="button" class="tk-l" data-a="all" style="min-height:36px">${T('ดูทั้งหมด ','Show all ')}${H.jobs.length}</button>`:''):`<p class="tk-n">${T('ไม่มีงานซ่อมหรือเคลมของสถานีนี้','No repairs or claims for this station')}</p>`);
+}
+function teamIn(r,t){
+  const ym=S.date.slice(0,7),a=act(S.proj,S.date,t),fut=S.date>D.today,n=r?r.s.filter(s=>pmIn(s[1],ym)).length:0;let h='<div class="tk-in">';
+  if(r){h+=`<ol>${r.s.map((s,i)=>`<li><i>${i+1}</i><span class="tk-grow"><button type="button" class="tk-l" data-s="${esc(s[1])}">${esc(s[1])}</button> ${esc(s[2])}${pmIn(s[1],ym)?`<br><span class="tk-tag done">${T('PM แล้ว ','PM done ')}${dl(pmIn(s[1],ym),{day:'numeric',month:'short'})}</span>`:''}${fix(s[1])?`${pmIn(s[1],ym)?' ':'<br>'}<span class="tk-tag miss">${T('ซ่อมค้าง ','Open repairs ')}${fix(s[1])}</span>`:''}</span></li>`).join('')}</ol>`;
+    if(!fut)h+=`<p class="tk-n" style="margin-bottom:8px">${T(`CMMS ปิด PM เดือนนี้แล้ว ${n} จาก ${r.s.length} สถานี`,`CMMS shows PM closed this month at ${n} of ${r.s.length} stations`)}</p>`;
+    const k=r.s,wp=k.slice(0,-1).slice(0,9).map(s=>s[7]+','+s[8]).join('%7C');h+=`<a class="tk-l" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${k[k.length-1][7]},${k[k.length-1][8]}${wp?'&waypoints='+wp:''}">${T('เปิดเส้นทางทั้งรอบใน Google Maps','Open this round in Google Maps')}</a>
+      <h4>${T('ผลทำจริง','Result')} ${tag(stat(S.proj,S.date,t))}</h4>${a?`<p class="tk-n">${a.n?esc(a.n)+'<br>':''}${esc(a.by)} · ${esc(a.at)}</p>`:''}`;
+    if(fut)h+=`<p class="tk-n">${T('ถึงวันทำงานแล้วจึงบันทึกผลได้','You can record a result on the day itself')}</p>`;
+    else if(D.can.rec)h+=`<textarea id="tkNote" maxlength="500" aria-label="${T('หมายเหตุ','Note')}" placeholder="${T('หมายเหตุ ถ้าไม่ครบหรือไม่ได้ทำ ต้องใส่เหตุผล','Note. A reason is required if partly or not done')}">${a?esc(a.n):''}</textarea><div class="tk-ch">${['done','part','miss'].map(s=>btn(SN(s),`data-r="${s}" aria-pressed="${!!a&&a.s===s}"`)).join('')}${a?`<button type="button" class="tk-l" data-r="">${T('ลบผล','Clear')}</button>`:''}</div>`;}
+  else h+=`<p>${T('วันนี้ทีมนี้ว่าง ใช้รับงานซ่อมได้','This team is free that day and can take repairs')}</p>`;
+  if(D.can.edit&&!a){const rs=X.rd[S.proj]||{};h+=`<label class="tk-n" style="display:block;margin-top:14px">${T('เปลี่ยนรอบของวันนี้','Change the round for this day')}<select id="tkRound" class="tin" style="width:100%;margin-top:4px;min-height:44px"><option value="">${T('ไม่มีงาน','No job')}</option>${Object.keys(rs).filter(k=>rs[k].t===t).sort().map(k=>`<option value="${esc(k)}"${r&&r.r===k?' selected':''}>${esc(k)} (${rs[k].s.length} ${T('สถานี','stations')})</option>`).join('')}</select></label>`;}
+  return h+'</div>';
+}
+function sideP(){
+  const L=q('#tkLg');L.innerHTML=S.mode==='fix'?[T('ค้างไม่เกิน 7 วัน','Up to 7 days'),T('ค้าง 8 ถึง 30 วัน','8 to 30 days'),T('ค้างเกิน 30 วัน','Over 30 days')].map((t,i)=>`<span><i style="background:${AG[i][0]}"></i>${t}</span>`).join(''):`<span>${S.team?T('เลขในหมุด = ลำดับสถานี','Number = stop order'):T('เลขในหมุด = ทีมที่ลงงานวันนี้','Number = team working that day')}</span>`;
+  let h='';
+  if(S.sta)h=station();
+  else if(S.mode==='fix'){const F=D.st.filter(s=>s[0]===S.proj&&fix(s[1])).sort((a,b)=>D.jobs[a[1]][1]<D.jobs[b[1]][1]?-1:1);
+    h=`<h3>${T('ค้างนานสุดขึ้นก่อน','Oldest first')}</h3>`+(F.slice(0,S.all?999:40).map(s=>`<button type="button" class="tk-row" data-s="${esc(s[1])}"><span class="tk-dot" style="background:${age(s[1])}">${fix(s[1])}</span><span class="tk-grow">${esc(s[2])}<small>${esc(s[1])} · ${T('เก่าสุด ','oldest ')}${nf(ago(D.jobs[s[1]][1]))} ${T('วัน','days')}</small></span></button>`).join('')||`<p class="tk-n b">${T('ไม่มีงานซ่อมค้าง','No open repairs')}</p>`)+(F.length>40&&!S.all?`<p style="margin-top:10px">${btn(T('ดูทั้งหมด ','Show all ')+F.length,'data-a="all"')}</p>`:'');}
+  else{const rs=day();h=(S.team?`<button type="button" class="tk-l" data-t="${S.team}" style="min-height:36px">‹ ${T('ดูทุกทีม','All teams')}</button>`:`<h3>${T('งานของแต่ละทีม','Team jobs')}</h3>`)+(days().includes(S.date)?'':`<p class="tk-n b">${T('วันนี้เป็นวันหยุด ไม่มีแผน PM','No PM planned: holiday or weekend')}</p>`)+teams(S.proj).filter(t=>!S.team||t===S.team).map(t=>{const r=rs.find(x=>x.t===t),o=S.team===t,n=r?r.s.reduce((a,s)=>a+fix(s[1]),0):0;
+    return `<button type="button" class="tk-row" data-t="${t}" aria-expanded="${o}"><span class="tk-dot" style="background:${TC[t]||'#555'}">${t}</span><span class="tk-grow">${r?`<b>${esc(r.r)}</b> ${r.s.length} ${T('สถานี','stations')}<small>${[...new Set(r.s.map(s=>SY()[s[3]]))].join(', ')}${n?` · ${T('ซ่อมค้าง ','open repairs ')}${n}`:''}</small>`:`<span style="color:var(--ink-soft)">${T('ว่าง ไม่มีรอบ PM','Free, no PM round')}</span>`}</span>${r?tag(stat(S.proj,S.date,t)):''}</button>`+(o?teamIn(r,t):'');}).join('');}
+  q('#tkSide').innerHTML=h;q('#tkSide').classList.toggle('free',!!(S.team||S.sta));
+}
+function below(){
+  const el=q('#tkBelow'),ym=S.date.slice(0,7),ds=days().filter(d=>d.slice(0,7)===ym),old=el.querySelector('.tk-tb'),sx=old&&el.dataset.ym===ym?old.scrollLeft:null;el.dataset.ym=ym;
+  if(S.mode==='fix'){el.innerHTML='';return;}
+  el.innerHTML=`<div class="tk-card" style="margin-top:14px"><div class="tk-hd"><h3 class="tk-grow">${T('ตารางเดือน','Schedule, ')}${dl(ym+'-01',{month:'long',year:'numeric'})}</h3>${btn(T('ดาวน์โหลด Excel ทั้งปี','Download full year (Excel)'),'data-a="xls"')}</div><div class="tk-ch" style="margin-bottom:10px">${['done','part','miss','none','plan'].map(tag).join('')}</div><div class="tk-tb"><table><thead><tr><th>${T('ทีม','Team')}</th>${ds.map(d=>`<th scope="col"${d===S.date?' class="on"':''}>${dl(d,{weekday:'narrow'})}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${teams(S.proj).map(t=>`<tr><td><b>${T('ทีม ','Team ')}${t}</b></td>${ds.map(d=>{const r=plan(d,t),s=stat(S.proj,d,t);return `<td>${r?`<button type="button" class="tk-c ${s}${d===S.date&&(!S.team||S.team===t)?' cur':''}" data-c="${d}|${t}" title="${dl(d)} ${T('ทีม','team')} ${t} ${esc(r)}: ${SN(s)}">${esc(r)}</button>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>${pj().note?`<p class="tk-n" style="margin-top:10px">${esc(pj().note)}</p>`:''}</div>`;
+  const tb=el.querySelector('.tk-tb'),th=tb.querySelector('th.on');tb.scrollLeft=sx!=null?sx:th?th.offsetLeft-tb.clientWidth/2:0;
+}
+async function xls(){
+  try{await loadLib('xlsx');}catch(e){toast(T('โหลดตัวสร้าง Excel ไม่สำเร็จ ลองอีกครั้ง','Could not load the Excel library. Try again'),false);return;}
+  const rows=[[T('วันที่','Date'),T('ทีม','Team'),T('รอบ','Round'),T('จำนวนสถานี','Stations'),T('รหัสสถานี','Station codes'),T('ผล','Result'),T('หมายเหตุ','Note'),T('ผู้บันทึก','Recorded by')]],s=v=>/^[=+\-@]/.test(v)?"'"+v:v;
+  days().forEach(d=>teams(S.proj).forEach(t=>{const r=plan(d,t);if(!r)return;const a=act(S.proj,d,t),k=stat(S.proj,d,t);rows.push([d,t,r,rnd(r).s.length,rnd(r).s.map(x=>x[1]).join(' '),SN(k),a?s(a.n):'',a?s(a.by):'']);}));
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[12,6,8,10,60,14,40,18].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Plan');XLSX.writeFile(wb,'daily_plan_'+S.proj+'.xlsx');
+}
+
+/* ---------- ตัวอย่างอาคาร (ข้อมูลสมมติทั้งหมด เห็นเฉพาะผู้ดูแล) ---------- */
+const DT={cam:['กล้องวงจรปิด','CCTV camera','C','#1a5fd0'],ap:['จุดกระจาย Wi‑Fi','Wi‑Fi access point','W','#077587'],sm:['ตัวตรวจจับควัน','Smoke detector','S','#c2185b'],ac:['เครื่องปรับอากาศ','Air conditioner','A','#1e8a3c'],db:['ตู้ไฟฟ้า','Power panel','E','#7a5700'],ups:['เครื่องสำรองไฟ','UPS','U','#5b3cc4'],rk:['ตู้เครือข่าย','Network rack','N','#3f464d'],dr:['เครื่องอ่านบัตรประตู','Door card reader','D','#d2480a']};
+const DS={ok:['#1b7f4b','done'],watch:['#d98a00','part'],bad:['#c5221f','miss']},dsn=s=>({ok:T('ปกติ','OK'),watch:T('ต้องตรวจซ้ำ','Recheck'),bad:T('ชำรุด','Faulty')})[s];
+const FL=[[[['โถงต้อนรับ',0,0,16,14],['ห้องประชุม',16,0,12,10],['สำนักงานบริการ',28,0,12,14],['ห้องไฟฟ้า',0,14,8,10],['ห้องเครื่อง UPS',8,14,8,10],['ทางเดิน',16,10,12,14],['ห้องน้ำ',28,14,12,10]],'cam:4,3 cam:24,22 cam:38,12 dr:8,1 dr:4,14.5 db:2,21 db:6,21 ups:12,20 sm:8,8 sm:22,5 sm:34,8 ac:14,3 ac:38,3 ap:20,12'],
+ [[['สำนักงานเปิด',0,0,24,14],['ห้องผู้จัดการ',24,0,8,10],['ห้องประชุมเล็ก',32,0,8,10],['ห้องเซิร์ฟเวอร์',0,14,10,10],['ห้องเก็บของ',10,14,8,10],['ทางเดิน',18,14,12,10],['ทางเดินกลาง',24,10,16,4],['ห้องน้ำ',30,14,10,10]],'rk:3,19 rk:6,19 ups:8,21 db:1.5,15.5 ac:5,16 cam:2,2 cam:35,12 cam:24,19 dr:10,19 sm:12,7 sm:5,20.8 sm:36,5 ap:8,7 ap:20,7'],
+ [[['ห้องประชุมใหญ่',0,0,18,16],['ห้องฝึกอบรม',18,0,22,10],['ห้องควบคุม',0,16,14,8],['พื้นที่พักผ่อน',18,10,12,14],['ห้องผู้บริหาร',30,10,10,14],['ทางเดิน',14,16,4,8]],'cam:2,2 cam:38,2 cam:2,22 dr:14,20 db:12,23 rk:2,18 sm:9,8 sm:29,5 sm:24,17 ac:16,2 ac:38,20 ap:9,10 ap:29,8']];
+const BAD={'F1-U01':'bad','F2-C03':'watch','F2-A01':'watch','F3-D01':'bad','F3-S02':'watch'},DV=[];
+FL.forEach(([rooms,dev],f)=>{const n={};dev.split(' ').forEach(s=>{const[ty,xy]=s.split(':'),[x,y]=xy.split(',').map(Number);n[ty]=(n[ty]||0)+1;const id=`F${f+1}-${DT[ty][2]}0${n[ty]}`;DV.push({id,ty,f,x,y,st:BAD[id]||'ok',room:(rooms.find(r=>x>=r[1]&&x<=r[1]+r[3]&&y>=r[2]&&y<=r[2]+r[4])||['–'])[0]});});});
+function build3(){
+  const st=q('#tkStage');st.style.background='linear-gradient(#e7f2f9,#fbfdfe)';st.innerHTML=`<svg class="tk-full" id="tkSvg" role="img" aria-label="${T('อาคาร 3 ชั้นแบบสามมิติ ลากเพื่อหมุน เลือกชั้นได้จากรายการข้างกัน','3D building with 3 floors. Drag to turn it, or pick a floor from the list')}"></svg><div style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:#2b3038">${btn('⟲',`data-a="rl" aria-label="${T('หมุนซ้าย','Turn left')}"`)}${btn('⟳',`data-a="rr" aria-label="${T('หมุนขวา','Turn right')}"`)}<label style="display:flex;gap:8px;align-items:center">${T('แยกชั้น','Spread floors')} <input type="range" id="tkGap" min="0" max="16" step=".5" value="${S.gap}"></label></div>`;
+  const svg=q('#tkSvg');let o=null,mv=0,h=null;const of=e=>e.target.closest&&(e.target.closest('[data-d]')||e.target.closest('[data-fl]'));
+  svg.onpointerdown=e=>{o=e.clientX;mv=0;h=of(e);svg.setPointerCapture(e.pointerId);};
+  svg.onpointermove=e=>{if(o===null){const g=of(e),v=g&&g.dataset.d&&DV.find(x=>x.id===g.dataset.d);tip(e,v?`${v.id} ${T(DT[v.ty][0],DT[v.ty][1])}\n${dsn(v.st)} · ${v.room}`:g?T('ชั้น ','Floor ')+(+g.dataset.fl+1):null);return;}const d=e.clientX-o;o=e.clientX;mv+=Math.abs(d);S.yaw+=d*.008;draw3();};
+  svg.onpointerup=()=>{o=null;if(mv<6&&h){const v=h.dataset.d&&DV.find(x=>x.id===h.dataset.d);go('f',v?{floor:v.f,dev:v.id}:{floor:+h.dataset.fl,dev:''});}};svg.onpointerleave=()=>tip(null,null);
+  q('#tkGap').oninput=e=>{S.gap=+e.target.value;draw3();};new ResizeObserver(()=>{if(svg.isConnected)draw3();}).observe(st);
+}
+function draw3(){
+  const svg=q('#tkSvg');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,c=Math.cos(S.yaw),s=Math.sin(S.yaw),P=.55,FH=3.2,top=2*(FH+S.gap)+3,sc=Math.min(W/52,(H-70)/(47*Math.sin(P)+top*Math.cos(P)));
+  const pr=(x,y,z)=>{const a=x-20,b=y-12;return[W/2+(a*c-b*s)*sc,(H-30)/2+((a*s+b*c)*Math.sin(P)-(z-top/2)*Math.cos(P))*sc];},dp=(x,y)=>(x-20)*s+(y-12)*c;
+  const poly=(p,f,k,e)=>`<polygon points="${p.map(a=>pr(...a).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="${k}" stroke-linejoin="round" ${e||''}/>`,C=[[0,0],[40,0],[40,24],[0,24]];let h='';
+  FL.forEach(([rooms],i)=>{const z=i*(FH+S.gap);h+=`<g data-fl="${i}" style="cursor:pointer">`;
+    C.map((p,j)=>[p,C[(j+1)%4]]).sort((a,b)=>dp((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2)-dp((b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2)).forEach(([a,b])=>h+=poly([[...a,z],[...b,z],[...b,z-.6],[...a,z-.6]],'#8fb0c6','#6d92ac'));h+=poly(C.map(p=>[...p,z]),'#f7f9fa','#6d92ac');
+    const w=[];rooms.forEach(([,x,y,a,b])=>{const k=[[x,y],[x+a,y],[x+a,y+b],[x,y+b]];k.forEach((m,j)=>{const n=k[(j+1)%4];w.push([dp((m[0]+n[0])/2,(m[1]+n[1])/2),m,n]);});});w.sort((a,b)=>a[0]-b[0]).forEach(([,a,b])=>h+=poly([[...a,z],[...b,z],[...b,z+1.3],[...a,z+1.3]],'#b9d4e6','#5e87a5','fill-opacity=".5"'));
+    DV.filter(d=>d.f===i).sort((a,b)=>dp(a.x,a.y)-dp(b.x,b.y)).forEach(v=>{const[x,y]=pr(v.x,v.y,z+1.4);h+=`<circle data-d="${v.id}" cx="${x}" cy="${y}" r="${v.st==='ok'?3.6:6}" fill="${DS[v.st][0]}" stroke="#fff" stroke-width="1.5"/>`;});
+    const l=C.map(p=>pr(...p,z)).reduce((a,b)=>b[0]<a[0]?b:a);h+=`<text x="${Math.max(6,l[0]-8)}" y="${l[1]+4}" text-anchor="${l[0]>60?'end':'start'}" font-size="14" font-weight="700" fill="#101317" stroke="#fff" stroke-width="4" paint-order="stroke">${T('ชั้น ','Floor ')}${i+1}</text></g>`;});
+  svg.innerHTML=h;
+}
+function side3(){draw3();q('#tkSide').innerHTML=`<h3>${T('เลือกชั้น','Pick a floor')}</h3>`+[2,1,0].map(i=>{const v=DV.filter(d=>d.f===i),n=k=>v.filter(d=>d.st===k).length;return `<button type="button" class="tk-row" data-fl="${i}"><span class="tk-grow"><b>${T('ชั้น ','Floor ')}${i+1}</b> ${v.length} ${T('อุปกรณ์','devices')}</span>${n('bad')?`<span class="tk-tag miss">${dsn('bad')} ${n('bad')}</span>`:''}${n('watch')?`<span class="tk-tag part">${dsn('watch')} ${n('watch')}</span>`:''}</button>`;}).join('');}
+function floor(){
+  const L=DV.filter(d=>d.f===S.floor),v=L.find(d=>d.id===S.dev),st=q('#tkStage');st.style.background='#fbfdfe';
+  st.innerHTML=`<svg class="tk-full" viewBox="-1.5 -2 43 28" style="cursor:default" role="group" aria-label="${T('แปลนชั้น ','Plan of floor ')}${S.floor+1}">${FL[S.floor][0].map(([n,x,y,w,d])=>`<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="#fff" stroke="#46647a" stroke-width=".22"/><text x="${x+.5}" y="${y+d-.6}" font-size="${w<9?.85:1}" fill="#5a6b79">${n}</text>`).join('')}${L.map(d=>`<g data-dv="${d.id}" tabindex="0" role="button" aria-label="${d.id} ${T(DT[d.ty][0],DT[d.ty][1])} ${dsn(d.st)}" style="cursor:pointer">${S.dev===d.id?`<circle cx="${d.x}" cy="${d.y}" r="1.9" fill="${DT[d.ty][3]}" fill-opacity=".22"/>`:''}<circle cx="${d.x}" cy="${d.y}" r="1.05" fill="${DT[d.ty][3]}" stroke="#fff" stroke-width=".2"/><text x="${d.x}" y="${d.y+.4}" text-anchor="middle" font-size="1.1" font-weight="700" fill="#fff">${DT[d.ty][2]}</text><circle cx="${d.x+.82}" cy="${d.y-.82}" r=".45" fill="${DS[d.st][0]}" stroke="#fff" stroke-width=".18"/></g>`).join('')}</svg>`;
+  q('#tkSide').innerHTML=`<div class="tk-ch" style="margin-bottom:12px">${[0,1,2].map(i=>btn(T('ชั้น ','Floor ')+(i+1),`data-fl="${i}" aria-pressed="${i===S.floor}"`)).join('')}</div>`+(v?`<button type="button" class="tk-l" data-dv="" style="min-height:36px">‹ ${T('รายการอุปกรณ์','Device list')}</button><h3 style="margin:4px 0 6px">${v.id} ${T(DT[v.ty][0],DT[v.ty][1])}</h3><span class="tk-tag ${DS[v.st][1]}">${dsn(v.st)}</span><dl class="tk-dl"><dt>${T('ห้อง','Room')}</dt><dd>${v.room}</dd><dt>${T('ยี่ห้อ รุ่น','Brand, model')}</dt><dd>${T('ใส่จากทะเบียนอุปกรณ์จริง','From the real device register')}</dd><dt>${T('ประวัติ','History')}</dt><dd>${T('ดึงจากใบงาน CMMS เหมือนหน้าสถานี','From CMMS work orders, as on the station page')}</dd></dl>`
+   :`<h3>${L.length} ${T('อุปกรณ์','devices')}</h3>`+[...L].sort((a,b)=>'bwo'.indexOf(a.st[0])-'bwo'.indexOf(b.st[0])).map(d=>`<button type="button" class="tk-row" data-dv="${d.id}"><span class="tk-dot" style="background:${DT[d.ty][3]}">${DT[d.ty][2]}</span><span class="tk-grow"><b>${d.id}</b> ${T(DT[d.ty][0],DT[d.ty][1])}<small>${d.room}</small></span><span class="tk-tag ${DS[d.st][1]}">${dsn(d.st)}</span></button>`).join(''));
+}
+
+/* ---------- เหตุการณ์ ---------- */
+const setDay=d=>{S.date=d;S.sta='';update();},fitTeam=()=>{const r=S.team&&plan(S.date,S.team),a=r?rnd(r).s:D.st.filter(s=>s[0]===S.proj);if(map&&a.length)map.fit(boxOf(a),r?60:30);};
+async function record(b,s){
+  const n=(q('#tkNote')||{value:''}).value.trim();if((s==='part'||s==='miss')&&!n){toast(T('ใส่เหตุผลสั้นๆ ก่อนบันทึก','Add a short reason first'),false);q('#tkNote').focus();return;}
+  const p={project:S.proj,date:S.date,team:S.team};b.disabled=true;const r=await send('actual',Object.assign({status:s,note:n},p),s?T('บันทึกผลแล้ว','Result saved'):T('ลบผลแล้ว','Result cleared'));b.disabled=false;
+  if(r){if(r.row)D.actual[r.id]=r.row;else delete D.actual[r.id];update();}
+}
+async function replan(t,d,r,undo){
+  const old=plan(d,t),x=await send('plan',{project:S.proj,date:d,team:t,round:r},undo?T('คืนแผนเดิมแล้ว','Plan restored'):T('เปลี่ยนแผนแล้ว','Plan changed'),undo?null:{label:T('เลิกทำ','Undo'),fn:()=>replan(t,d,old,1)});
+  if(x){const P=D.plan[S.proj];P[d]=P[d]||{};if(r)P[d][t]=r;else delete P[d][t];}update();
+}
+const A={
+  retry(){err='';render(true);load();},new(){S.form={};S.pick={};update();},cancel(){S.form=S.pick=null;update();},
+  async saveP(b){const f=S.form,k=S.pick||{};if(!String(f.name||'').trim()){toast(T('ใส่ชื่อโครงการ','Enter a name'),false);q('[data-f=name]').focus();return;}if(k.lat==null){toast(T('ปักหมุดบนแผนที่ก่อนบันทึก','Place the pin on the map first'),false);return;}
+    b.disabled=true;const r=await send('project',{row:Object.assign({},f,{lat:k.lat,lon:k.lon})},T('บันทึกโครงการแล้ว','Project saved'));b.disabled=false;if(r){S.form=S.pick=null;S.sel=r.id;await load();render(true);}},
+  async delP(){if(!confirm(T('ลบโครงการนี้ออกจากแผนที่?','Remove this project from the map?')))return;const r=await send('delProject',{id:S.form.id},T('ลบแล้ว','Removed'));if(r){S.form=S.pick=null;await load();render(true);}},
+  prev(){const w=days();setDay([...w].reverse().find(d=>d<S.date)||w[0]);fitTeam();},next(){const w=days();setDay(w.find(d=>d>S.date)||w[w.length-1]);fitTeam();},today(){const w=days();setDay(D.today<w[0]?w[0]:D.today>w[w.length-1]?w[w.length-1]:D.today);fitTeam();},
+  all(){S.all=true;update();S.all=false;},closeS(){S.sta='';update();q('#tkSide').scrollTop=0;},xls,rl(){S.yaw-=.4;draw3();},rr(){S.yaw+=.4;draw3();},
+  coord(){const s=X.by.get(S.sta);S.pick={lat:s[7],lon:s[8]};map.cx=wx(s[8]);map.cy=wy(s[7]);map.k=Math.max(map.k,30);update();if(ph())q('#tkStage').scrollIntoView({behavior:'smooth',block:'start'});},
+  gps(b){b.disabled=true;navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;if(!S.pick)return;S.pick.lat=+p.coords.latitude.toFixed(6);S.pick.lon=+p.coords.longitude.toFixed(6);map.cx=wx(S.pick.lon);map.cy=wy(S.pick.lat);map.draw();picked();toast(T(`ได้ตำแหน่งแล้ว คลาดเคลื่อนราว ${Math.round(p.coords.accuracy)} เมตร`,`Position found, accurate to about ${Math.round(p.coords.accuracy)} m`),true);},()=>{b.disabled=false;toast(T('อ่านตำแหน่งไม่ได้ เปิดสิทธิ์ตำแหน่งแล้วลองอีกครั้ง','Could not read your location. Allow location access and try again'),false);},{enableHighAccuracy:true,timeout:15000});},
+  async saveC(b){const c=S.sta,k=S.pick;b.disabled=true;const r=await send('coord',{code:c,lat:k.lat,lon:k.lon},T('บันทึกพิกัดแล้ว','Position saved'));b.disabled=false;if(r){const s=X.by.get(c);s[7]=k.lat;s[8]=k.lon;s[9]=2;S.pick=null;update();}}
+};
+host.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-go],[data-p],[data-ed],[data-mode],[data-t],[data-r],[data-s],[data-c],[data-fl],[data-dv]');if(!b||b.disabled||b.closest('#tkSvg'))return;const d=b.dataset;
+  if(d.a)A[d.a](b);else if(d.go)go(d.go);else if(d.p)open1(d.p);
+  else if(d.ed){const p=D.projects.find(x=>x.id===d.ed);S.form=Object.assign({},p);S.pick={lat:p.lat,lon:p.lon};update();}
+  else if(d.mode){S.mode=d.mode;S.sta='';S.team=0;S.pick=null;update();fitTeam();}
+  else if(d.t){const t=+d.t;S.team=S.team===t?0:t;update();fitTeam();}
+  else if(d.r!==undefined)record(b,d.r);
+  else if(d.s){const s=X.by.get(d.s);map.cx=wx(s[8]);map.cy=wy(s[7]);map.k=Math.max(map.k,14);pickSta(d.s);}
+  else if(d.c){const[day,t]=d.c.split('|');S.date=day;S.team=+t;S.sta='';update();fitTeam();q('#tkTop').scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(d.fl!==undefined)go('f',{floor:+d.fl,dev:''});else if(d.dv!==undefined){S.dev=d.dv;update();q('#tkSide').scrollTop=0;}
+});
+host.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-dv]')){e.preventDefault();S.dev=e.target.dataset.dv;update();}});
+host.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.f;if(k&&S.form)S.form[k]=e.target.value;});
+host.addEventListener('change',e=>{const t=e.target,w=S.lv==='p'?days():[];if(t.id==='tkDate'&&t.value){t.blur();setDay(t.value<w[0]?w[0]:t.value>w[w.length-1]?w[w.length-1]:t.value);fitTeam();}else if(t.id==='tkRound'){t.disabled=true;replan(S.team,S.date,t.value);}});
+
+/* ---------- เมนูซ้าย ---------- */
+const _ss=setSide;
+setSide=function(side){
+  if(side!=='track'||!hasPagePerm('track')){host.classList.remove('active');tip(null,null);return _ss.call(this,side==='track'?'doc':side);}
+  omBuild();if(OMS.side==='doc'){const a=document.querySelector('#mainNav .tab.active');if(a)OMS.lastDoc=a.dataset.tab;}OMS.side='track';
+  document.querySelectorAll('#sideNav .side-item').forEach(b=>{const on=b.dataset.side==='track';b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  ['#mainNav','#omaTabs','#omaSub','#omaSearch','#cmTabs','#cmSub'].forEach(x=>{const e=document.querySelector(x);if(e)e.classList.add('nav-off');});
+  document.querySelectorAll('#mainNav .tab').forEach(x=>x.classList.remove('active'));omClearPanels();host.classList.add('active');window.scrollTo(0,0);render(true);load();
+};
+const _sl=setLang;setLang=function(){_sl.apply(this,arguments);if(OMS.side==='track'&&D&&!typing())render(true);};
+const _lo=doLogout;doLogout=function(){D=X=map=null;Object.assign(S,{lv:'th',proj:'',date:'',team:0,sta:'',sel:'',mode:'plan',form:null,pick:null});for(const k in HIST)delete HIST[k];host.innerHTML='';return _lo.apply(this,arguments);};
 })();
 </script>
 
@@ -1277,11 +1642,11 @@ run('งานที่มอบหมาย',()=>{
 const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 const run=(n,f)=>{try{f();}catch(e){console.error('ease '+n,e);}};   // จุดไหนพลาด หน้านั้นเหลือแบบเดิม
 const svg=(d,s)=>'<svg class="ez-i" viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-const IC={doc:'<path d="M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4"/>',oma:'<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>',cmms:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>',re:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',img:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/>'};
+const IC={track:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/>',doc:'<path d="M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4"/>',oma:'<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>',cmms:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>',re:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',img:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/>'};
 const F=n=>Number(n||0).toLocaleString('en-US');
 
 /* คำสั้นลง ความหมายเดิม */
-Object.assign(I18N_TH,{'Report documents':'ตรวจอุปกรณ์','OMA task management':'งานภายใน OMA','User management':'ผู้ใช้และสิทธิ์','Records':'บันทึกแล้ว','Master Data':'ทะเบียนอุปกรณ์','Team':'ทีมงาน',
+Object.assign(I18N_TH,{'Report documents':'ตรวจอุปกรณ์','Project map':'แผนที่โครงการ','OMA task management':'งานภายใน OMA','User management':'ผู้ใช้และสิทธิ์','Records':'บันทึกแล้ว','Master Data':'ทะเบียนอุปกรณ์','Team':'ทีมงาน',
   'Recorded so far':'ตรวจแล้ว','All records':'บันทึกทั้งหมด','By project':'แยกตามโครงการ','Show all projects':'ดูทุกโครงการ','Show fewer':'ย่อ','Refresh Data':'รีเฟรชข้อมูล',
   'Scan QR/Barcode to Open Form':'สแกน QR','Page Permissions':'สิทธิ์การใช้งาน','Delete Button':'ลบรายการ','Manage Users':'จัดการผู้ใช้','Scan/Print QR':'สแกน / พิมพ์ QR',
   'Manager':'ผู้จัดการ','Team Lead':'หัวหน้าทีม','Inspector':'ผู้ตรวจ','Observer':'ผู้ดูอย่างเดียว','Administrator':'ผู้ดูแลระบบ','Admin always sees everything. Turn on what each role can use, then save.':'admin ใช้ได้ทุกอย่างเสมอ เปิดสิ่งที่แต่ละบทบาทใช้ได้ แล้วกดบันทึก',

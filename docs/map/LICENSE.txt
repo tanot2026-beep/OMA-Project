@@ -1,0 +1,3 @@
+Base map data for the project map page.
+Roads, rail, stations, water: (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+Provinces: apisit/thailand.json (MIT). Neighbouring countries: Natural Earth (public domain).
